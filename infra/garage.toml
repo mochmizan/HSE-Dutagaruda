@@ -5,9 +5,10 @@ db_engine = "sqlite"
 replication_factor = 1
 consistency_mode = "consistent"
 
+# Dev-only Garage config. Production/VPS must mount an untracked garage.prod.toml / garage.vps.toml.
 rpc_bind_addr = "0.0.0.0:3901"
 rpc_public_addr = "127.0.0.1:3901"
-rpc_secret = "e205ac984adf372bd67f18fbfaa115fa673309452acc87e1c7ef07a751ae08eb"
+rpc_secret = "0000000000000000000000000000000000000000000000000000000000000000"
 
 [s3_api]
 s3_region = "garage"

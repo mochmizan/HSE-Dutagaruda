@@ -20,7 +20,7 @@ services:
     container_name: viaannn-garage
     restart: unless-stopped
     volumes:
-      - ./garage.toml:/etc/garage.toml:ro
+      - ./garage.prod.toml:/etc/garage.toml:ro
       - garagedata:/var/lib/garage/data
       - garagemeta:/var/lib/garage/meta
 

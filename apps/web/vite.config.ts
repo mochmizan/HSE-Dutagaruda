@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
+const allowedHosts = (process.env.VITE_ALLOWED_HOSTS ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -17,7 +22,7 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    allowedHosts: ['.ts.net', '100.116.194.92'],
+    ...(allowedHosts.length > 0 ? { allowedHosts } : {}),
     proxy: {
       '/api': {
         target: 'http://localhost:8080',

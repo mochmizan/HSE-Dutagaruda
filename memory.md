@@ -130,9 +130,9 @@ anything (takeover lesson: L/K items were already on disk).
 - Doctor caught its own bugs on first run (Bun.connect unusable here →
   exec/powershell probes; static detail strings). Eat your own output.
 - Tailnet share (Oct 13): `tailscale serve --bg http://localhost:5173` →
-  `https://desktop-6srl494.tail2e9cdf.ts.net` (no admin/firewall rule needed;
-  tailscaled terminates TLS). API trustedOrigins holds tailnet https + IP
-  plus TRUSTED_ORIGINS env override; vite bound 0.0.0.0, allowedHosts .ts.net.
+  `https://<tailnet-host>.ts.net` (no admin/firewall rule needed;
+  tailscaled terminates TLS). API trustedOrigins via TRUSTED_ORIGINS env
+  override; vite bound 0.0.0.0, allowedHosts via VITE_ALLOWED_HOSTS.
   Gotcha: api CMD has no --hot, so bind mount alone does nothing until
   `docker compose restart api` (src edits). After .env edits use `up -d`
   (compose interpolation), `restart` keeps old env.

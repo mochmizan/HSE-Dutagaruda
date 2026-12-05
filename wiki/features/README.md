@@ -10,7 +10,7 @@ Induk skill: [`../SKILL.md`](../SKILL.md).
 - Stack hidup via `docker compose up -d` di `infra/`; `bun
   wiki/helpers/verify-doctor.mjs` hijau (exit 0).
 - Verifikasi menarget `http://localhost:8080` (Caddy: UI + API satu origin).
-  URL Tailnet (`https://desktop-6srl494.tail2e9cdf.ts.net`) hanya untuk
+  URL Tailnet (`https://<tailnet-host>.ts.net`) hanya untuk
   review perusahaan — jangan dipakai untuk run verifikasi.
 - Login sesuai [`../SKILL.md`](../SKILL.md) (masuk → set-active
   `seed-perusahaan-1` → request). Tanpa set-active semua request 401.

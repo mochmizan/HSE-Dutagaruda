@@ -1,11 +1,11 @@
 # Review-day startup: Docker daemon may take minutes after logon.
 # Waits for it, then brings the stack up. Serve routes persist in tailscaled.
 $ErrorActionPreference = "SilentlyContinue"
-Set-Location "D:\dev\viaannn\infra"
+Set-Location $PSScriptRoot
 # Docker Desktop does not autostart on this machine; launch it first.
 docker info 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
-  Start-Process "C:\Users\Mizan\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe"
+  Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
 }
 for ($i = 0; $i -lt 36; $i++) {
   docker info 2>$null | Out-Null

@@ -11,9 +11,6 @@ const devOrigins =
         "http://localhost:8080",
         "http://localhost:3001",
         "http://localhost:5173",
-        "http://desktop-6srl494.tail2e9cdf.ts.net:5173",
-        "https://desktop-6srl494.tail2e9cdf.ts.net",
-        "http://100.116.194.92:5173",
       ];
 
 export const auth = betterAuth({

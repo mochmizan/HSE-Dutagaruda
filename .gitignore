@@ -3,9 +3,13 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# env
+# env & host-specific secrets
 .env
+.env.*
 !.env.example
+!.env.prod.example
+infra/garage.prod.toml
+infra/garage.vps.toml
 
 # drizzle
 drizzle/meta/_journal.json.bak
