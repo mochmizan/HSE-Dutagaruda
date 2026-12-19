@@ -224,7 +224,16 @@ function AppIsi() {
       Math.max(y, window.innerHeight - y)
     );
 
-    const transition = (document as any).startViewTransition(() => {
+    type DocumentWithTransition = Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    const doc = document as DocumentWithTransition;
+    if (!doc.startViewTransition) {
+      setIsDarkMode((prev) => !prev);
+      return;
+    }
+
+    const transition = doc.startViewTransition(() => {
       flushSync(() => {
         setIsDarkMode((prev) => !prev);
       });

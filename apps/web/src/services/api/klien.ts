@@ -16,7 +16,7 @@ export interface Halaman<T> {
   nextCursor: string | null;
 }
 
-export interface ApiSite {
+interface ApiSite {
   id: string;
   companyId: string;
   name: string;
@@ -24,7 +24,7 @@ export interface ApiSite {
   createdAt: string;
 }
 
-export interface ApiZone {
+interface ApiZone {
   id: string;
   companyId: string;
   siteId: string;
@@ -42,7 +42,7 @@ export interface ApiHydrantUnit {
   createdAt: string;
 }
 
-export type ApiAparJenis = 'POWDER' | 'CO2' | 'FOAM' | 'OTHER';
+type ApiAparJenis = 'POWDER' | 'CO2' | 'FOAM' | 'OTHER';
 
 export interface ApiAparUnit {
   id: string;
@@ -66,11 +66,11 @@ export interface ApiP3kBox {
   createdAt: string;
 }
 
-export type ApiStatusHidran = 'LAYAK' | 'TIDAK_LAYAK' | 'HILANG';
-export type ApiStatusApar = 'BAIK' | 'TIDAK_BAIK' | 'NA';
+type ApiStatusHidran = 'LAYAK' | 'TIDAK_LAYAK' | 'HILANG';
+type ApiStatusApar = 'BAIK' | 'TIDAK_BAIK' | 'NA';
 export type ApiStatusP3k = 'STANDAR' | 'DIBAWAH_STANDAR' | 'KADALUARSA';
-export type ApiStatusAkhir = 'LAYAK' | 'LAYAK_DENGAN_CATATAN' | 'TIDAK_LAYAK';
-export type ApiStatusApproval = 'DRAFT' | 'DIAJUKAN' | 'DIKETAHUI' | 'DISETUJUI';
+type ApiStatusAkhir = 'LAYAK' | 'LAYAK_DENGAN_CATATAN' | 'TIDAK_LAYAK';
+type ApiStatusApproval = 'DRAFT' | 'DIAJUKAN' | 'DIKETAHUI' | 'DISETUJUI';
 
 export interface ApiInspeksiHidran {
   id: string;
@@ -123,7 +123,7 @@ export interface ApiInspeksiP3k {
   items?: ApiButirP3k[];
 }
 
-export interface ApiButirP3k {
+interface ApiButirP3k {
   id: string;
   companyId: string;
   inspectionId: string;
@@ -175,7 +175,7 @@ export interface CakupanDaftar {
 }
 
 /** Satu-satunya tempat menyusun query string daftar. */
-export function kueriDaftar(cakupan: CakupanDaftar & { cursor?: string; limit?: number }): string {
+function kueriDaftar(cakupan: CakupanDaftar & { cursor?: string; limit?: number }): string {
   const q = new URLSearchParams();
   if (cakupan.siteId) q.set('siteId', cakupan.siteId);
   if (cakupan.period) q.set('period', cakupan.period);
@@ -263,9 +263,6 @@ export const ambilButirP3k = (inspectionId: string) =>
 
 export const ambilLaporanPatroli = (cakupan: CakupanDaftar = {}) =>
   ambilSemua<ApiLaporanPatroli>('/safety-patrol-reports', cakupan);
-
-export const ambilTemuanPatroli = (reportId: string) =>
-  liveGet<{ items: ApiTemuanPatroli[] }>(`/safety-patrol-reports/${reportId}/findings`);
 
 export const ambilUmpan = (month: string) =>
   liveGet<ApiUmpan>(`/inspections?month=${encodeURIComponent(month)}`);
@@ -426,12 +423,9 @@ export const simpanUrutanUnitHidran = (siteId: string, ids: string[]) =>
 export const buatZona = (body: { siteId: string; name: string }) =>
   livePost<ApiZone>('/zones', body);
 
-export const ubahZona = (id: string, body: { name?: string }) =>
-  livePatch<ApiZone>(`/zones/${id}`, body);
-
 export const hapusZona = (id: string) => liveDelete(`/zones/${id}`);
 
-export interface ApiPerusahaan {
+interface ApiPerusahaan {
   id: string;
   name: string;
   createdAt: string;
@@ -554,7 +548,7 @@ export type KategoriEkspor =
   | 'p3k-yearly'
   | 'patrol-report';
 
-export interface ApiPdfJob {
+interface ApiPdfJob {
   id: string;
   category: string;
   refId: string;

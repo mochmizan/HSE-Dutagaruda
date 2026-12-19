@@ -1,16 +1,6 @@
 import React from 'react';
 import { Camera, Trash2 } from 'lucide-react';
 
-/** One category badge. Locked accent behind a flag. */
-export const CategoryBadge: React.FC<{ label: string; accent: string }> = ({ label, accent }) => (
-  <span
-    className="px-1.5 py-0.2 rounded text-[10px] font-semibold"
-    style={{ backgroundColor: `${accent}26`, color: accent }}
-  >
-    {label}
-  </span>
-);
-
 /** Shared photo card: 4/5 frame, caption, hover-delete, print-clean. */
 interface PhotoCardProps {
   imageUrl: string;

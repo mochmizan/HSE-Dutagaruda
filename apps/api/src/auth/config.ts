@@ -25,9 +25,6 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7,
     cookieCache: { enabled: true, maxAge: 300 },
   },
-  // Cookie lintas-situs (frontend Vercel → API VPS): peramban hanya mengirim
-  // cookie pihak ketiga bila SameSite=None + Secure + HTTPS. Aktif via
-  // COOKIE_LINTAS_SITUS=true (VPS produksi); lokal tetap bawaan (Lax).
   ...(process.env.COOKIE_LINTAS_SITUS === "true"
     ? {
         advanced: {
