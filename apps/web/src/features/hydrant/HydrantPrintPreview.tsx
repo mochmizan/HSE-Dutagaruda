@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { PrintCustomizationBar } from '@/components/ui';
 import { usePrintHeaderImages } from '@/lib/printHeaderConfig';
+import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 import {
   PROCEDURAL_PRINT_CSS,
   renderHydrantLaporanSheet,
@@ -212,14 +213,14 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
 
   // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
   const [petugasHeader, setPetugasHeader] = useState('Petugas Pemeriksa :');
-  const [petugasNama, setPetugasNama] = useState('Takamay Jason Hermantika Irsyad');
-  const [petugasJabatan, setPetugasJabatan] = useState('Junior HSE Analyst');
+  const [petugasNama, setPetugasNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
+  const [petugasJabatan, setPetugasJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
   const [diketahuiHeader, setDiketahuiHeader] = useState('Diketahui Oleh :');
   const [diketahuiNama, setDiketahuiNama] = useState('');
   const [diketahuiJabatan, setDiketahuiJabatan] = useState('');
   const [mengetahuiHeader, setMengetahuiHeader] = useState('Mengetahui / Disetujui Oleh :');
-  const [mengetahuiNama, setMengetahuiNama] = useState('Hizri');
-  const [mengetahuiJabatan, setMengetahuiJabatan] = useState('Governance, Risk, HSE & Quality Group Head');
+  const [mengetahuiNama, setMengetahuiNama] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.nama);
+  const [mengetahuiJabatan, setMengetahuiJabatan] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.jabatan);
 
   const resolvedSite = (headerLokasi.trim() || lokasi.siteName || 'KANTOR PUSAT').toUpperCase();
 
@@ -379,14 +380,14 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
     setHeaderTanggal('');
     setHeaderKeterangan('Keterangan : Standar (✓), Tidak Standar (X)');
     setPetugasHeader('Petugas Pemeriksa :');
-    setPetugasNama('Takamay Jason Hermantika Irsyad');
-    setPetugasJabatan('Junior HSE Analyst');
+    setPetugasNama(PENANDATANGAN_DEFAULT.petugas.nama);
+    setPetugasJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
     setDiketahuiHeader('Diketahui Oleh :');
     setDiketahuiNama('');
     setDiketahuiJabatan('');
     setMengetahuiHeader('Mengetahui / Disetujui Oleh :');
-    setMengetahuiNama('Hizri');
-    setMengetahuiJabatan('Governance, Risk, HSE & Quality Group Head');
+    setMengetahuiNama(PENANDATANGAN_DEFAULT.pengesah.nama);
+    setMengetahuiJabatan(PENANDATANGAN_DEFAULT.pengesah.jabatan);
   };
 
   return (

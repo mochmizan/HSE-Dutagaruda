@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from 'react';
+import { Flame } from 'lucide-react';
 import { HydrantComponentStatus, OverallStatus } from '../../types/hse';
 import { computeHydrantOverallStatus } from '../../lib/statusCalculator';
 import { susunCatatan } from './catatanHidran';
 import { potretDrafHidran, buatLaporanHidran, batalkanTerbitRekam } from './drafHidran';
 import { ambilKomponen, buatPengubahKomponen } from './komponenHidran';
-import { HydrantInspectionShell } from './HydrantInspectionShell';
-import { HydrantInspectionHeader } from './HydrantInspectionHeader';
 import { HydrantInspectionBody } from './HydrantInspectionBody';
-import { HydrantDeleteConfirmation } from './HydrantInspectionFooter';
 import type { HydrantInspectionModalProps } from './HydrantInspectionModal.types';
 import {
+  InspectionModalShell,
+  InspectionModalHeader,
+  InspectionDeleteConfirmation,
   buatPengubahCatatan,
   buatPengubahStatusAkhir,
   buatKonfirmasiHapus,
   terbitkanLaporan,
-} from './penangananHidran';
+} from '@/features/inspeksi';
 
 export const HydrantInspectionModal: React.FC<HydrantInspectionModalProps> = ({
   unit,
@@ -168,22 +169,25 @@ export const HydrantInspectionModal: React.FC<HydrantInspectionModalProps> = ({
     batalkanTerbitRekam(idRekam, onBatalkanTerbit, setMembatalkanTerbit);
 
   return (
-    <HydrantInspectionShell
+    <InspectionModalShell
       onSubmit={handleComplete}
       onClose={onClose}
       header={
-        <HydrantInspectionHeader
+        <InspectionModalHeader
           kode={unit.kode}
           zoneName={unit.zoneName}
           period={unit.period}
           terbit={terbit}
+          aksen="hydrant"
+          ikon={<Flame size={16} />}
+          subjudul="Standar inspeksi 6 komponen hydrant gedung"
           onClose={onClose}
         />
       }
       konfirmasi={
-        <HydrantDeleteConfirmation
+        <InspectionDeleteConfirmation
           konfirmasi={konfirmasi}
-          unitKode={unit.kode}
+          unitLabel={unit.kode}
           onTutup={() => setKonfirmasi(null)}
           onKonfirmasi={konfirmasiHapus}
         />
@@ -220,6 +224,6 @@ export const HydrantInspectionModal: React.FC<HydrantInspectionModalProps> = ({
         onHapusUnit={onHapusUnit}
         onHapusBulan={onHapusBulan}
       />
-    </HydrantInspectionShell>
+    </InspectionModalShell>
   );
 };

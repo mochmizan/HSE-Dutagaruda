@@ -21,9 +21,9 @@ import {
   photos,
 } from "../db/schema.js";
 import { companyId, requireSession } from "../auth/middleware.js";
-import { deleteObject } from "../storage.js";
 import {
   blockedByChildren,
+  deleteObjectsBestEffort,
   duplicateMonth,
   listPage,
   newId,
@@ -244,13 +244,7 @@ export const hydrantInspectionsApp = new Hono()
     await tx.delete(photos).where(eq(photos.hydrantInspectionId, id));
     await tx.delete(hydrantInspections).where(eq(hydrantInspections.id, id));
   });
-  for (const f of foto) {
-    try {
-      await deleteObject(f.s3Key);
-    } catch {
-      /* abaikan: baris sudah terhapus */
-    }
-  }
+  await deleteObjectsBestEffort(foto.map((f) => f.s3Key));
   return c.json({ ok: true });
 });
 
@@ -435,13 +429,7 @@ export const aparInspectionsApp = new Hono()
     await tx.delete(photos).where(eq(photos.aparInspectionId, id));
     await tx.delete(aparInspections).where(eq(aparInspections.id, id));
   });
-  for (const f of foto) {
-    try {
-      await deleteObject(f.s3Key);
-    } catch {
-      /* abaikan: baris sudah terhapus */
-    }
-  }
+  await deleteObjectsBestEffort(foto.map((f) => f.s3Key));
   return c.json({ ok: true });
 });
 

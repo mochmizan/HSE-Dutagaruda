@@ -2,7 +2,13 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as k from './klien';
-import { gagal, hapusZonaBilaKosong, idZonaAtauBuat, kunci } from './queries-dasar';
+import {
+  gagal,
+  hapusInspeksiBesertaFoto,
+  hapusUnitBesertaInspeksi,
+  idZonaAtauBuat,
+  kunci,
+} from './queries-dasar';
 
 // ── Mutasi hidran ──
 
@@ -46,16 +52,10 @@ export function useBatalkanTerbitHidran() {
   });
 }
 
-/** Hapus inspeksi hidran bulan: foto anak dibersihkan dulu (API menolak dengan
- * 409 bila foto masih lekat), lalu rekam inspeksinya. */
 export function useHapusInspeksiHidran() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
-      const foto = await k.ambilFotoInspeksi('hydrant', id);
-      await Promise.allSettled(foto.items.map((f) => k.hapusFoto(f.id)));
-      return k.hapusInspeksiHidran(id);
-    },
+    mutationFn: (id: string) => hapusInspeksiBesertaFoto('hydrant', id, k.hapusInspeksiHidran),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: kunci.inspeksiHidran });
       void qc.invalidateQueries({ queryKey: ['foto-inspeksi'] });
@@ -65,26 +65,18 @@ export function useHapusInspeksiHidran() {
   });
 }
 
-/** Hapus unit hidran sebaris datanya: tiap rekam inspeksinya dibersihkan
- *  (foto dulu, lalu rekam — cegah 409), lalu unitnya. Bila zona unit ini
- *  kosong (tak ada unit hidran/APAR tersisa), zona ikut dihapus. */
 export function useHapusUnitHidran() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (unitId: string) => {
-      const semua = qc.getQueryData<k.ApiInspeksiHidran[]>(kunci.inspeksiHidran) ?? [];
-      for (const insp of semua.filter((i) => i.unitId === unitId)) {
-        const foto = await k.ambilFotoInspeksi('hydrant', insp.id);
-        await Promise.allSettled(foto.items.map((f) => k.hapusFoto(f.id)));
-        await k.hapusInspeksiHidran(insp.id);
-      }
-      const unit = (qc.getQueryData<k.ApiHydrantUnit[]>(kunci.unitHidran) ?? []).find(
-        (u) => u.id === unitId,
-      );
-      const hasil = await k.hapusUnitHidran(unitId);
-      await hapusZonaBilaKosong(qc, unit?.zoneId, unitId);
-      return hasil;
-    },
+    mutationFn: (unitId: string) =>
+      hapusUnitBesertaInspeksi(qc, {
+        kategori: 'hydrant',
+        unitId,
+        kunciInspeksi: kunci.inspeksiHidran,
+        kunciUnit: kunci.unitHidran,
+        hapusInspeksi: k.hapusInspeksiHidran,
+        hapusUnit: k.hapusUnitHidran,
+      }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: kunci.unitHidran });
       void qc.invalidateQueries({ queryKey: kunci.inspeksiHidran });

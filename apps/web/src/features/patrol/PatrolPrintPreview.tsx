@@ -4,6 +4,7 @@ import { id as idLocale } from 'date-fns/locale';
 import { PrintCustomizationBar } from '@/components/ui';
 import { usePrintHeaderImages } from '@/lib/printHeaderConfig';
 import { formatIndonesianDate } from '@/lib/dates';
+import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 import {
   PROCEDURAL_PRINT_CSS,
   renderPatrolReportSheets,
@@ -46,14 +47,14 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
 
   // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
   const [dibuatHeader, setDibuatHeader] = useState('Dibuat Oleh :');
-  const [dibuatNama, setDibuatNama] = useState('Takamay Jason Hermantika Irsyad');
-  const [dibuatJabatan, setDibuatJabatan] = useState('Junior HSE Analyst');
+  const [dibuatNama, setDibuatNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
+  const [dibuatJabatan, setDibuatJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
   const [diketahuiHeader, setDiketahuiHeader] = useState('Diketahui Oleh :');
   const [diketahuiNama, setDiketahuiNama] = useState('');
   const [diketahuiJabatan, setDiketahuiJabatan] = useState('');
   const [disetujuiHeader, setDisetujuiHeader] = useState('Disetujui Oleh :');
-  const [disetujuiNama, setDisetujuiNama] = useState('Hizri');
-  const [disetujuiJabatan, setDisetujuiJabatan] = useState('Governance, Risk, HSE & Quality Group Head');
+  const [disetujuiNama, setDisetujuiNama] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.nama);
+  const [disetujuiJabatan, setDisetujuiJabatan] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.jabatan);
 
   const laporanSite = useMemo(
     () => (laporanQuery.data ?? []).filter((l) => l.siteId === lokasi.siteId),
@@ -147,14 +148,14 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
     setHeaderLokasi('');
     setHeaderTanggal('');
     setDibuatHeader('Dibuat Oleh :');
-    setDibuatNama('Takamay Jason Hermantika Irsyad');
-    setDibuatJabatan('Junior HSE Analyst');
+    setDibuatNama(PENANDATANGAN_DEFAULT.petugas.nama);
+    setDibuatJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
     setDiketahuiHeader('Diketahui Oleh :');
     setDiketahuiNama('');
     setDiketahuiJabatan('');
     setDisetujuiHeader('Disetujui Oleh :');
-    setDisetujuiNama('Hizri');
-    setDisetujuiJabatan('Governance, Risk, HSE & Quality Group Head');
+    setDisetujuiNama(PENANDATANGAN_DEFAULT.pengesah.nama);
+    setDisetujuiJabatan(PENANDATANGAN_DEFAULT.pengesah.jabatan);
   };
 
   return (

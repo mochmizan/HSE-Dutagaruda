@@ -15,9 +15,14 @@ import {
   sites,
   zones,
 } from "../db/schema.js";
-import { deleteObject } from "../storage.js";
 import { companyId, requireSession } from "../auth/middleware.js";
-import { blockedByChildren, listPage, newId, notFound } from "./helpers.js";
+import {
+  blockedByChildren,
+  deleteObjectsBestEffort,
+  listPage,
+  newId,
+  notFound,
+} from "./helpers.js";
 import {
   aparUnitBodySchema,
   hydrantUnitBodySchema,
@@ -214,13 +219,7 @@ export const hydrantUnitsApp = new Hono()
   } else {
     await db.delete(hydrantUnits).where(eq(hydrantUnits.id, id));
   }
-  for (const key of kunciFoto) {
-    try {
-      await deleteObject(key);
-    } catch {
-      /* abaikan: baris sudah terhapus */
-    }
-  }
+  await deleteObjectsBestEffort(kunciFoto);
   return c.json({ ok: true });
 });
 
@@ -343,13 +342,7 @@ export const aparUnitsApp = new Hono()
   } else {
     await db.delete(aparUnits).where(eq(aparUnits.id, id));
   }
-  for (const key of kunciFoto) {
-    try {
-      await deleteObject(key);
-    } catch {
-      /* abaikan: baris sudah terhapus */
-    }
-  }
+  await deleteObjectsBestEffort(kunciFoto);
   return c.json({ ok: true });
 });
 

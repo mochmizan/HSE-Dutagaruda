@@ -1,18 +1,13 @@
-import { createHash } from "node:crypto";
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { companyId, requireSession } from "../auth/middleware.js";
 import { db } from "../db/client.js";
 import { aparInspections, hydrantInspections, photos } from "../db/schema.js";
-import { newId, notFound } from "./helpers.js";
+import { notFound, parseAndStoreImage } from "./helpers.js";
 import { idParamSchema } from "./schemas.js";
-import { presignedGet, putBytes, deleteObject } from "../storage.js";
-
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_BYTES = 8 * 1024 * 1024;
+import { deleteObject, presignedGet } from "../storage.js";
 
 const uploadFormSchema = z.object({
   inspectionKind: z.enum(["hydrant", "apar"]),
@@ -37,31 +32,22 @@ export const uploadsApp = new Hono()
   if (head.length === 0) throw notFound("Inspeksi");
 
   const body = await c.req.parseBody();
-  const file = body.file;
-  if (!(file instanceof File)) {
-    throw new HTTPException(400, { message: "Berkas foto wajib diunggah." });
-  }
-  if (!ALLOWED_MIME.has(file.type)) {
-    throw new HTTPException(400, { message: "Jenis berkas harus JPEG, PNG, atau WebP." });
-  }
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.length === 0 || bytes.length > MAX_BYTES) {
-    throw new HTTPException(400, { message: "Ukuran foto maksimal 8 MB." });
-  }
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const photoId = newId();
-  const key = `foto/${owned}/${photoId}.${ext}`;
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
-  await putBytes(key, bytes, file.type);
+  const stored = await parseAndStoreImage({
+    file: body.file,
+    companyId: owned,
+    prefix: "foto",
+    maxMb: 8,
+    label: "foto",
+  });
   const [row] = await db
     .insert(photos)
     .values({
-      id: photoId,
+      id: stored.id,
       companyId: owned,
-      s3Key: key,
-      mime: file.type,
-      bytes: bytes.length,
-      sha256,
+      s3Key: stored.key,
+      mime: stored.mime,
+      bytes: stored.bytes,
+      sha256: stored.sha256,
       caption: caption ?? null,
       temuan: temuan === "true",
       hydrantInspectionId: inspectionKind === "hydrant" ? inspectionId : null,

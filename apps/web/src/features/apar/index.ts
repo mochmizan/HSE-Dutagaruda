@@ -6,7 +6,6 @@ export type { AparCreationItem, AddZoneAparModalProps } from './AddZoneAparModal
 export type { AparFindingItem, AparFindingPhoto } from './types';
 export { AparTable, detailKomponen, unitTidakLayak, tanggalTampil } from './AparTable';
 export { AparCards } from './AparCards';
-export { AparStats } from './AparStats';
 export { AparExpiryRecap } from './AparExpiryRecap';
 export { AparYearCard } from './AparYearCard';
 export { AparPrintHeader, AparPrintSignatures } from './AparPrintChrome';

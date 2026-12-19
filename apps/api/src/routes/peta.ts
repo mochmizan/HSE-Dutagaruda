@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -7,12 +6,10 @@ import { z } from "zod";
 import { companyId, requireSession } from "../auth/middleware.js";
 import { db } from "../db/client.js";
 import { projectMaps } from "../db/schema.js";
-import { newId, notFound } from "./helpers.js";
+import { notFound, parseAndStoreImage } from "./helpers.js";
 import { idParamSchema } from "./schemas.js";
-import { deleteObject, presignedGet, putBytes } from "../storage.js";
+import { deleteObject, presignedGet } from "../storage.js";
 
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_BYTES = 10 * 1024 * 1024;
 const MAKS_PETA = 20;
 
 /** `nama` opsional; sisanya berkas multipart yang dibaca lewat `parseBody()`. */
@@ -71,23 +68,13 @@ export const petaApp = new Hono()
     }
 
     const body = await c.req.parseBody();
-    const file = body.file;
-    if (!(file instanceof File)) {
-      throw new HTTPException(400, { message: "Berkas peta wajib diunggah." });
-    }
-    if (!ALLOWED_MIME.has(file.type)) {
-      throw new HTTPException(400, { message: "Jenis berkas harus JPEG, PNG, atau WebP." });
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.length === 0 || bytes.length > MAX_BYTES) {
-      throw new HTTPException(400, { message: "Ukuran peta maksimal 10 MB." });
-    }
-
-    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const mapId = newId();
-    const key = `peta/${owned}/${mapId}.${ext}`;
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
-    await putBytes(key, bytes, file.type);
+    const stored = await parseAndStoreImage({
+      file: body.file,
+      companyId: owned,
+      prefix: "peta",
+      maxMb: 10,
+      label: "peta",
+    });
 
     const terakhir = await db
       .select({ urutan: projectMaps.urutan })
@@ -100,13 +87,13 @@ export const petaApp = new Hono()
     const [row] = await db
       .insert(projectMaps)
       .values({
-        id: mapId,
+        id: stored.id,
         companyId: owned,
-        s3Key: key,
-        nama: (nama ?? namaDariBerkas(file.name)).trim().slice(0, 120) || "Peta 1",
-        mime: file.type,
-        bytes: bytes.length,
-        sha256,
+        s3Key: stored.key,
+        nama: (nama ?? namaDariBerkas(stored.fileName)).trim().slice(0, 120) || "Peta 1",
+        mime: stored.mime,
+        bytes: stored.bytes,
+        sha256: stored.sha256,
         urutan,
         // Peta pertama proyek langsung terpilih, sisanya menunggu PUT .../dipilih.
         dipilih: jumlah.length === 0,

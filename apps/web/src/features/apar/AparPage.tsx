@@ -9,9 +9,8 @@ import { AparCards } from './AparCards';
 import { AparExpiryRecap } from './AparExpiryRecap';
 import { AparYearCard } from './AparYearCard';
 import { AparPrintHeader, AparPrintSignatures } from './AparPrintChrome';
-import { AparStats } from './AparStats';
 import { FilterBar, type FilterTab } from '@/features/pageChrome';
-import { EmptyUnits, InspectionPageShell, KONFIG_APAR } from '@/features/inspeksi';
+import { EmptyUnits, InspectionPageShell, InspectionStats, KONFIG_APAR } from '@/features/inspeksi';
 import {
   AddZoneAparModal,
   AparCreationItem,
@@ -363,10 +362,13 @@ export const AparPage: React.FC<AparPageProps> = ({
       onCetak={handlePrint}
       kepalaCetak={<AparPrintHeader siteName={lokasi.siteName} monthLabel={monthLabel} />}
       statistik={
-        <AparStats
+        <InspectionStats
           totalUnits={totalUnits}
           jumlahZona={zones.length}
           completed={completedUnits.length}
+          judulTotal="Total APAR"
+          ikon="🧯"
+          labelUnit="APAR"
         />
       }
       saring={

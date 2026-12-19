@@ -9,9 +9,11 @@ import type { FotoTampil } from '@/services/api/queries';
 import type { KunciKomponenHidran, NilaiKomponenHidran } from './komponenHidran';
 import { HydrantInspectionPhotos } from './HydrantInspectionPhotos';
 import { HydrantComponentChecklist } from './HydrantComponentChecklist';
-import { HydrantInspectionOutcome } from './HydrantInspectionOutcome';
-import { HydrantInspectionFooter } from './HydrantInspectionFooter';
-import type { CakupanHapus } from './HydrantInspectionFooter';
+import {
+  InspectionOutcomeField,
+  InspectionModalFooter,
+  type CakupanHapus,
+} from '@/features/inspeksi';
 
 interface HydrantInspectionBodyProps {
   foto: FotoTampil[];
@@ -102,7 +104,10 @@ export const HydrantInspectionBody: React.FC<HydrantInspectionBodyProps> = ({
       onUbahCatatan={onUbahCatatan}
     />
 
-    <HydrantInspectionOutcome
+    <InspectionOutcomeField
+      jumlahKomponen={6}
+      placeholderCatatan="Tuliskan catatan temuan tambahan hasil pemeriksaan unit hydrant..."
+      placeholderTindakLanjut="Tuliskan tindakan rekomendasi perbaikan / penggantian komponen..."
       overallStatus={overallStatus}
       isOverridden={isOverridden}
       terbit={terbit}
@@ -113,7 +118,7 @@ export const HydrantInspectionBody: React.FC<HydrantInspectionBodyProps> = ({
       onUbahTindakLanjut={onUbahTindakLanjut}
     />
 
-    <HydrantInspectionFooter
+    <InspectionModalFooter
       adaUnit={Boolean(onHapusUnit)}
       adaInspeksi={Boolean(inspeksi && onHapusBulan)}
       menghapusBulan={menghapusBulan}

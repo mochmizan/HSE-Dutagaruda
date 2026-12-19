@@ -1,21 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import type { AparComponentStatus } from '../../types/hse';
 import type { OverallStatus } from '../../types/hse';
 import { computeAparOverallStatus } from '../../lib/statusCalculator';
 import { susunCatatanApar } from './catatanApar';
 import { potretDrafApar, buatLaporanApar, batalkanTerbitRekam } from './drafApar';
 import { ambilKomponen, buatPengubahKomponen } from './komponenApar';
-import { AparInspectionShell } from './AparInspectionShell';
-import { AparInspectionHeader } from './AparInspectionHeader';
 import { AparInspectionBody } from './AparInspectionBody';
-import { AparDeleteConfirmation } from './AparInspectionFooter';
 import type { AparInspectionModalProps } from './AparInspectionTypes';
 import {
+  InspectionModalShell,
+  InspectionModalHeader,
+  InspectionDeleteConfirmation,
   buatPengubahCatatan,
   buatPengubahStatusAkhir,
   buatKonfirmasiHapus,
   terbitkanLaporan,
-} from './penangananApar';
+} from '@/features/inspeksi';
 
 export const AparInspectionModal: React.FC<AparInspectionModalProps> = ({
   unit,
@@ -166,22 +167,25 @@ export const AparInspectionModal: React.FC<AparInspectionModalProps> = ({
     batalkanTerbitRekam(idRekam, onBatalkanTerbit, setMembatalkanTerbit);
 
   return (
-    <AparInspectionShell
+    <InspectionModalShell
       onSubmit={handleComplete}
       onClose={onClose}
       header={
-        <AparInspectionHeader
+        <InspectionModalHeader
           kode={unit.kode}
           zoneName={unit.zoneName}
           period={unit.period}
           terbit={terbit}
+          aksen="apar"
+          ikon={<ShieldCheck size={16} />}
+          subjudul="Standar inspeksi 7 komponen APAR gedung"
           onClose={onClose}
         />
       }
       konfirmasi={
-        <AparDeleteConfirmation
+        <InspectionDeleteConfirmation
           konfirmasi={konfirmasi}
-          unitKode={unit.kode}
+          unitLabel={`APAR ${unit.kode}`}
           onTutup={() => setKonfirmasi(null)}
           onKonfirmasi={konfirmasiHapus}
         />
@@ -220,6 +224,6 @@ export const AparInspectionModal: React.FC<AparInspectionModalProps> = ({
         onHapusUnit={onHapusUnit}
         onHapusBulan={onHapusBulan}
       />
-    </AparInspectionShell>
+    </InspectionModalShell>
   );
 };

@@ -3,6 +3,7 @@ import { format, parseISO } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { PrintCustomizationBar } from '@/components/ui';
 import { usePrintHeaderImages } from '@/lib/printHeaderConfig';
+import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 import {
   detectP3kBoxType,
   getStandardP3kItemsForType,
@@ -68,14 +69,14 @@ export const P3kPrintPreview: React.FC<P3kPrintPreviewProps> = ({
   // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
   const [parafOverride, setParafOverride] = useState('');
   const [diperiksaHeader, setDiperiksaHeader] = useState('Diperiksa Oleh :');
-  const [diperiksaNama, setDiperiksaNama] = useState('Takamay Jason Hermantika Irsyad');
-  const [diperiksaJabatan, setDiperiksaJabatan] = useState('Junior HSE Analyst');
+  const [diperiksaNama, setDiperiksaNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
+  const [diperiksaJabatan, setDiperiksaJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
   const [diketahuiHeader, setDiketahuiHeader] = useState('Diketahui Oleh :');
   const [diketahuiNama, setDiketahuiNama] = useState('');
   const [diketahuiJabatan, setDiketahuiJabatan] = useState('');
   const [mengetahuiHeader, setMengetahuiHeader] = useState('Mengetahui / Disetujui Oleh :');
-  const [mengetahuiNama, setMengetahuiNama] = useState('Hizri');
-  const [mengetahuiJabatan, setMengetahuiJabatan] = useState('Governance, Risk, HSE & Quality Group Head');
+  const [mengetahuiNama, setMengetahuiNama] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.nama);
+  const [mengetahuiJabatan, setMengetahuiJabatan] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.jabatan);
 
   const lokasi = useKonteksLokasi();
   const kotakQuery = useKotakP3k();
@@ -261,14 +262,14 @@ export const P3kPrintPreview: React.FC<P3kPrintPreviewProps> = ({
     setKeteranganLabel('Keterangan: Standar ( ✓ ) | Tidak Standar ( ✗ ) | Kadaluarsa (KD)');
     setParafOverride('');
     setDiperiksaHeader('Diperiksa Oleh :');
-    setDiperiksaNama('Takamay Jason Hermantika Irsyad');
-    setDiperiksaJabatan('Junior HSE Analyst');
+    setDiperiksaNama(PENANDATANGAN_DEFAULT.petugas.nama);
+    setDiperiksaJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
     setDiketahuiHeader('Diketahui Oleh :');
     setDiketahuiNama('');
     setDiketahuiJabatan('');
     setMengetahuiHeader('Mengetahui / Disetujui Oleh :');
-    setMengetahuiNama('Hizri');
-    setMengetahuiJabatan('Governance, Risk, HSE & Quality Group Head');
+    setMengetahuiNama(PENANDATANGAN_DEFAULT.pengesah.nama);
+    setMengetahuiJabatan(PENANDATANGAN_DEFAULT.pengesah.jabatan);
   };
 
   return (

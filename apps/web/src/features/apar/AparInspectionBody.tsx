@@ -9,9 +9,11 @@ import type { FotoTampil } from '@/services/api/queries';
 import type { KunciKomponenApar, NilaiKomponenApar } from './komponenApar';
 import { AparInspectionPhotos } from './AparInspectionPhotos';
 import { AparComponentChecklist } from './AparComponentChecklist';
-import { AparInspectionOutcome } from './AparInspectionOutcome';
-import { AparInspectionFooter } from './AparInspectionFooter';
-import type { CakupanHapus } from './AparInspectionFooter';
+import {
+  InspectionOutcomeField,
+  InspectionModalFooter,
+  type CakupanHapus,
+} from '@/features/inspeksi';
 
 interface AparInspectionBodyProps {
   foto: FotoTampil[];
@@ -108,7 +110,10 @@ export const AparInspectionBody: React.FC<AparInspectionBodyProps> = ({
       onUbahCatatan={onUbahCatatan}
     />
 
-    <AparInspectionOutcome
+    <InspectionOutcomeField
+      jumlahKomponen={7}
+      placeholderCatatan="Tuliskan catatan temuan tambahan hasil pemeriksaan unit APAR…"
+      placeholderTindakLanjut="Tuliskan tindakan rekomendasi perbaikan / isi ulang tabung…"
       overallStatus={overallStatus}
       isOverridden={isOverridden}
       terbit={terbit}
@@ -119,7 +124,7 @@ export const AparInspectionBody: React.FC<AparInspectionBodyProps> = ({
       onUbahTindakLanjut={onUbahTindakLanjut}
     />
 
-    <AparInspectionFooter
+    <InspectionModalFooter
       adaUnit={Boolean(onHapusUnit)}
       adaInspeksi={Boolean(inspeksi && onHapusBulan)}
       menghapusBulan={menghapusBulan}

@@ -1,31 +1,37 @@
 import React from 'react';
 import { KartuStatistik } from '@/features/pageChrome';
 
-interface AparStatsProps {
+interface InspectionStatsProps {
   totalUnits: number;
   jumlahZona: number;
   completed: number;
+  judulTotal: string;
+  ikon: string;
+  labelUnit: string;
 }
 
-/**
- * Dua kartu ringkas di atas tabel: Total APAR dan Selesai Diperiksa.
- * Sesuai revisi: fitur Sedang Berjalan (On Progress) dan Kemajuan Bulan Ini dihapus.
- */
-export const AparStats: React.FC<AparStatsProps> = ({ totalUnits, jumlahZona, completed }) => (
+export const InspectionStats: React.FC<InspectionStatsProps> = ({
+  totalUnits,
+  jumlahZona,
+  completed,
+  judulTotal,
+  ikon,
+  labelUnit,
+}) => (
   <div className="no-print grid grid-cols-2 gap-3 mb-4">
     <KartuStatistik
       nada="netral"
-      judul="Total APAR"
+      judul={judulTotal}
       nilai={totalUnits}
       rincian={`${jumlahZona} Zona Terpantau · Kantor Pusat`}
-      ikon="🧯"
+      ikon={ikon}
       kaki="Wajib periksa 1x per bulan"
     />
     <KartuStatistik
       nada="hijau"
       judul="Selesai Diperiksa"
       nilai={completed}
-      rincian={`dari ${totalUnits} unit APAR terdaftar`}
+      rincian={`dari ${totalUnits} unit ${labelUnit} terdaftar`}
       ikon="✅"
       lencana="Terverifikasi"
       kaki="Laporan pemeriksaan telah diterbitkan"

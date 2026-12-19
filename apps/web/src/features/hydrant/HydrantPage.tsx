@@ -6,10 +6,9 @@ import { HydrantInspectionModal } from './HydrantInspectionModal';
 import { HydrantTable } from './HydrantTable';
 import { HydrantCards } from './HydrantCards';
 import { HydrantPrintSignatures } from './HydrantPrintChrome';
-import { HydrantStats } from './HydrantStats';
 import { FilterBar, type FilterTab } from '@/features/pageChrome';
 import { UnduhPdfButton } from '@/components/ui';
-import { EmptyUnits, InspectionPageShell, KONFIG_HYDRANT } from '@/features/inspeksi';
+import { EmptyUnits, InspectionPageShell, InspectionStats, KONFIG_HYDRANT } from '@/features/inspeksi';
 import {
   AddZoneHydrantModal,
   HydrantCreationItem,
@@ -335,10 +334,13 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
       namaBerkas={period}
       onCetak={handlePrint}
       statistik={
-        <HydrantStats
+        <InspectionStats
           totalUnits={totalUnits}
           jumlahZona={zones.length}
           completed={completedUnits.length}
+          judulTotal="Total Hydrant"
+          ikon="🏢"
+          labelUnit="hydrant"
         />
       }
       saring={

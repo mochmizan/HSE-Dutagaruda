@@ -1,7 +1,14 @@
 import { z } from "zod";
-import { periodKeySchema } from "@viaannn/shared";
+import {
+  aparComponentsSchema,
+  hydrantComponentsSchema,
+  idParamSchema,
+  monthQuerySchema,
+  paginationQuerySchema,
+  periodKeySchema,
+} from "@viaannn/shared";
 
-export const idParamSchema = z.object({ id: z.string().min(1) });
+export { idParamSchema };
 
 /** Urutan tampil unit per lokasi: id lengkap, sudah berurutan. */
 export const urutanUnitSchema = z.object({
@@ -25,7 +32,6 @@ export const siteBodySchema = z.object({
 });
 
 export const zoneBodySchema = z.object({
-  companyId: z.string().min(1).optional(),
   siteId: z.string().min(1, "Lokasi wajib diisi."),
   name: z.string().min(1, "Nama zona wajib diisi."),
 });
@@ -51,35 +57,18 @@ export const p3kBoxBodySchema = z.object({
   name: z.string().min(1, "Nama kotak P3K wajib diisi."),
 });
 
-const monthBody = z.object({
-  month: periodKeySchema,
-});
-
-export const hydrantInspectionBodySchema = z.object({
+export const hydrantInspectionBodySchema = hydrantComponentsSchema.extend({
   unitId: z.string().min(1),
   month: periodKeySchema,
-  boxHydrant: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
-  fireHose: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
-  hoseCoupling: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
-  hoseRack: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
-  nozzle: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
-  valvePillar: z.enum(["LAYAK", "TIDAK_LAYAK", "HILANG"]),
   overallStatus: z.enum(["LAYAK", "LAYAK_DENGAN_CATATAN", "TIDAK_LAYAK"]).optional(),
   overallOverridden: z.boolean().optional(),
   approvalStatus: z.enum(["DRAFT", "DIAJUKAN", "DIKETAHUI", "DISETUJUI"]).optional(),
   notes: z.string().optional(),
 });
 
-export const aparInspectionBodySchema = z.object({
+export const aparInspectionBodySchema = aparComponentsSchema.extend({
   unitId: z.string().min(1),
   month: periodKeySchema,
-  safetyPin: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  corong: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  segel: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  tekanan: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  tabung: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  selang: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
-  katupTuas: z.enum(["BAIK", "TIDAK_BAIK", "NA"]),
   beratCo2Kg: z.number().optional(),
   overallStatus: z.enum(["LAYAK", "LAYAK_DENGAN_CATATAN", "TIDAK_LAYAK"]).optional(),
   overallOverridden: z.boolean().optional(),
@@ -114,21 +103,18 @@ export const patrolFindingBodySchema = z.object({
   locationNote: z.string().optional(),
 });
 
-export const inspectionQuerySchema = z.object({
-  month: periodKeySchema,
+export const inspectionQuerySchema = monthQuerySchema.extend({
   unitId: z.string().min(1).optional(),
   boxId: z.string().min(1).optional(),
 });
 
-export const listQuerySchema = z.object({
-  cursor: z.string().min(1).optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+export const listQuerySchema = paginationQuerySchema.extend({
   siteId: z.string().min(1).optional(),
   clientId: z.string().min(1).optional(),
   period: periodKeySchema.optional(),
 });
 
-export const monthQuery = monthBody;
+export const monthQuery = monthQuerySchema;
 
 export const settingsPatchSchema = z.object({
   value: z.string().min(1),

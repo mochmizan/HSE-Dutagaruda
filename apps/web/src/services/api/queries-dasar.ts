@@ -94,6 +94,39 @@ export async function hapusZonaBilaKosong(
   }
 }
 
+export async function hapusInspeksiBesertaFoto<T>(
+  kategori: 'apar' | 'hydrant',
+  inspeksiId: string,
+  hapusInspeksi: (id: string) => Promise<T>,
+): Promise<T> {
+  const foto = await k.ambilFotoInspeksi(kategori, inspeksiId);
+  await Promise.allSettled(foto.items.map((f) => k.hapusFoto(f.id)));
+  return hapusInspeksi(inspeksiId);
+}
+
+export async function hapusUnitBesertaInspeksi<T>(
+  qc: ReturnType<typeof useQueryClient>,
+  opsi: {
+    kategori: 'apar' | 'hydrant';
+    unitId: string;
+    kunciInspeksi: readonly string[];
+    kunciUnit: readonly string[];
+    hapusInspeksi: (id: string) => Promise<unknown>;
+    hapusUnit: (id: string) => Promise<T>;
+  },
+): Promise<T> {
+  const semua = qc.getQueryData<{ id: string; unitId: string }[]>(opsi.kunciInspeksi) ?? [];
+  for (const insp of semua.filter((i) => i.unitId === opsi.unitId)) {
+    await hapusInspeksiBesertaFoto(opsi.kategori, insp.id, opsi.hapusInspeksi);
+  }
+  const unit = (qc.getQueryData<{ id: string; zoneId?: string }[]>(opsi.kunciUnit) ?? []).find(
+    (u) => u.id === opsi.unitId,
+  );
+  const hasil = await opsi.hapusUnit(opsi.unitId);
+  await hapusZonaBilaKosong(qc, unit?.zoneId, opsi.unitId);
+  return hasil;
+}
+
 /** Cari id zona berdasarkan nama; buat bila belum ada (hindari zona ganda). */
 export async function idZonaAtauBuat(siteId: string, zoneName: string): Promise<string> {
   const nama = zoneName.trim();

@@ -4,6 +4,7 @@ import { id as idLocale } from 'date-fns/locale';
 import { PrintCustomizationBar } from '@/components/ui';
 import { usePrintHeaderImages } from '@/lib/printHeaderConfig';
 import { formatIndonesianDate } from '@/lib/dates';
+import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 import {
   PROCEDURAL_PRINT_CSS,
   renderAparCardSheet,
@@ -134,15 +135,15 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
 
   // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
   const [dibuatHeader, setDibuatHeader] = useState('Petugas Pemeriksa :');
-  const [dibuatNama, setDibuatNama] = useState('Takamay Jason Hermantika Irsyad');
-  const [dibuatJabatan, setDibuatJabatan] = useState('Junior HSE Analyst');
+  const [dibuatNama, setDibuatNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
+  const [dibuatJabatan, setDibuatJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
   const [diketahuiHeader, setDiketahuiHeader] = useState('Diketahui Oleh :');
   const [diketahuiNama, setDiketahuiNama] = useState('');
   const [diketahuiJabatan, setDiketahuiJabatan] = useState('');
   const [disetujuiHeader, setDisetujuiHeader] = useState('Disetujui Oleh :');
-  const [disetujuiNama, setDisetujuiNama] = useState('Hizri');
-  const [disetujuiJabatan, setDisetujuiJabatan] = useState('Governance, Risk, HSE & Quality Group Head');
-  const [kartuPemeriksa, setKartuPemeriksa] = useState('Takamay Jason H. I.');
+  const [disetujuiNama, setDisetujuiNama] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.nama);
+  const [disetujuiJabatan, setDisetujuiJabatan] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.jabatan);
+  const [kartuPemeriksa, setKartuPemeriksa] = useState<string>(PENANDATANGAN_DEFAULT.petugas.namaRingkas);
   const [kartuParaf, setKartuParaf] = useState('');
 
   const lokasi = useKonteksLokasi();
@@ -414,15 +415,15 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
     setHeaderPeriode('');
     setHeaderTanggal('');
     setDibuatHeader('Petugas Pemeriksa :');
-    setDibuatNama('Takamay Jason Hermantika Irsyad');
-    setDibuatJabatan('Junior HSE Analyst');
+    setDibuatNama(PENANDATANGAN_DEFAULT.petugas.nama);
+    setDibuatJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
     setDiketahuiHeader('Diketahui Oleh :');
     setDiketahuiNama('');
     setDiketahuiJabatan('');
     setDisetujuiHeader('Disetujui Oleh :');
-    setDisetujuiNama('Hizri');
-    setDisetujuiJabatan('Governance, Risk, HSE & Quality Group Head');
-    setKartuPemeriksa('Takamay Jason H. I.');
+    setDisetujuiNama(PENANDATANGAN_DEFAULT.pengesah.nama);
+    setDisetujuiJabatan(PENANDATANGAN_DEFAULT.pengesah.jabatan);
+    setKartuPemeriksa(PENANDATANGAN_DEFAULT.petugas.namaRingkas);
     setKartuParaf('');
   };
 
@@ -596,7 +597,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
                   type="text"
                   value={kartuPemeriksa}
                   onChange={(e) => setKartuPemeriksa(e.target.value)}
-                  placeholder="Takamay Jason H. I."
+                  placeholder={PENANDATANGAN_DEFAULT.petugas.namaRingkas}
                   className="w-full px-2.5 py-1 text-xs rounded-[5px] border border-neutral-200 bg-white text-neutral-900"
                 />
               </label>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 
 /** Blok tanda tangan tiga kolom pada lembar cetak Hydrant. */
 export const HydrantPrintSignatures: React.FC<{ selaluTampil?: boolean }> = ({ selaluTampil }) => (
@@ -7,20 +8,20 @@ export const HydrantPrintSignatures: React.FC<{ selaluTampil?: boolean }> = ({ s
       <div>
         <p className="font-semibold">Petugas Pemeriksa (Inspector)</p>
         <div className="h-16"></div>
-        <p className="font-bold underline">( Takamay Jason Hermantika Irsyad )</p>
-        <p className="text-[10px] text-gray-700">Junior HSE Analyst</p>
+        <p className="font-bold underline">( {PENANDATANGAN_DEFAULT.petugas.nama} )</p>
+        <p className="text-[10px] text-gray-700">{PENANDATANGAN_DEFAULT.petugas.jabatan}</p>
       </div>
       <div>
         <p className="font-semibold">Diverifikasi Oleh (Supervisor)</p>
         <div className="h-16"></div>
-        <p className="font-bold underline">( Budi Santoso )</p>
-        <p className="text-[10px] text-gray-700">HSE Officer &amp; Koordinator</p>
+        <p className="font-bold underline">( {PENANDATANGAN_DEFAULT.verifikator.nama} )</p>
+        <p className="text-[10px] text-gray-700">{PENANDATANGAN_DEFAULT.verifikator.jabatan}</p>
       </div>
       <div>
         <p className="font-semibold">Disetujui Oleh (Site Manager)</p>
         <div className="h-16"></div>
-        <p className="font-bold underline">( Hizri )</p>
-        <p className="text-[10px] text-gray-700">Governance, Risk, HSE & Quality Group Head</p>
+        <p className="font-bold underline">( {PENANDATANGAN_DEFAULT.pengesah.nama} )</p>
+        <p className="text-[10px] text-gray-700">{PENANDATANGAN_DEFAULT.pengesah.jabatan}</p>
       </div>
     </div>
   </div>

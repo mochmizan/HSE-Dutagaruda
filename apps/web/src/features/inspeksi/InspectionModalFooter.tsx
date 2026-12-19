@@ -4,7 +4,7 @@ import { ConfirmModal } from '@/components/ui';
 
 export type CakupanHapus = 'UNIT' | 'BULAN';
 
-interface AparInspectionFooterProps {
+interface InspectionModalFooterProps {
   adaUnit: boolean;
   adaInspeksi: boolean;
   menghapusBulan: boolean;
@@ -17,8 +17,7 @@ interface AparInspectionFooterProps {
   onBatalkanTerbit: () => void;
 }
 
-/** Kontrol bawah formulir: dua cakupan hapus + tombol Terbitkan/Edit. */
-export const AparInspectionFooter: React.FC<AparInspectionFooterProps> = ({
+export const InspectionModalFooter: React.FC<InspectionModalFooterProps> = ({
   adaUnit,
   adaInspeksi,
   menghapusBulan,
@@ -30,12 +29,8 @@ export const AparInspectionFooter: React.FC<AparInspectionFooterProps> = ({
   onMintaKonfirmasi,
   onBatalkanTerbit,
 }) => (
-  /* Footer Controls */
   <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between">
     <div className="flex items-center gap-4">
-      {/* Dua cakupan hapus, dua label tetap — bukan satu tombol yang
-          artinya bergeser menurut ada/tidaknya rekam bulan. Baris tabel
-          adalah UNIT; rekam inspeksi hanya anaknya per bulan. */}
       {adaUnit && (
         <button
           type="button"
@@ -83,17 +78,16 @@ export const AparInspectionFooter: React.FC<AparInspectionFooterProps> = ({
   </div>
 );
 
-interface AparDeleteConfirmationProps {
+interface InspectionDeleteConfirmationProps {
   konfirmasi: CakupanHapus | null;
-  unitKode: string;
+  unitLabel: string;
   onTutup: () => void;
   onKonfirmasi: (cakupan: CakupanHapus) => void;
 }
 
-/** Konfirmasi hapus: dua cakupan terpisah, label menyebut akibatnya. */
-export const AparDeleteConfirmation: React.FC<AparDeleteConfirmationProps> = ({
+export const InspectionDeleteConfirmation: React.FC<InspectionDeleteConfirmationProps> = ({
   konfirmasi,
-  unitKode,
+  unitLabel,
   onTutup,
   onKonfirmasi,
 }) => (
@@ -102,8 +96,8 @@ export const AparDeleteConfirmation: React.FC<AparDeleteConfirmationProps> = ({
     title={konfirmasi === 'BULAN' ? 'Kosongkan Inspeksi Bulan Ini' : 'Hapus Unit'}
     message={
       konfirmasi === 'BULAN'
-        ? `Rekaman inspeksi APAR ${unitKode} bulan ini beserta seluruh fotonya akan dihapus. Unitnya tetap ada dan kembali “Belum Dimulai”. Lanjutkan?`
-        : `Unit APAR ${unitKode} beserta seluruh rekaman inspeksi dan fotonya akan dihapus permanen. Lanjutkan?`
+        ? `Rekaman inspeksi ${unitLabel} bulan ini beserta seluruh fotonya akan dihapus. Unitnya tetap ada dan kembali “Belum Dimulai”. Lanjutkan?`
+        : `Unit ${unitLabel} beserta seluruh rekaman inspeksi dan fotonya akan dihapus permanen. Lanjutkan?`
     }
     confirmLabel="Ya, hapus"
     accent="#eb5757"
@@ -112,8 +106,6 @@ export const AparDeleteConfirmation: React.FC<AparDeleteConfirmationProps> = ({
     onConfirm={() => {
       const mode = konfirmasi;
       onTutup();
-      // Cermin perilaku lama: `null` (tak mungkin, modal hanya tampil saat
-      // terbuka) jatuh ke cakupan UNIT, bukan BULAN.
       onKonfirmasi(mode ?? 'UNIT');
     }}
   />

@@ -1,15 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { InspectionReport, OverallStatus } from '../../types/hse';
-import type { KunciKomponenApar } from './komponenApar';
 
-/** Setter catatan per komponen: satu medan teks, sisanya tetap. */
-export function buatPengubahCatatan(
+export function buatPengubahCatatan<K extends string = string>(
   set: Dispatch<SetStateAction<Record<string, string>>>,
-): (key: KunciKomponenApar, value: string) => void {
+): (key: K, value: string) => void {
   return (key, value) => set((prev) => ({ ...prev, [key]: value }));
 }
 
-/** Ubah status akhir = tindakan manual petugas; matikan saran otomatis. */
 export function buatPengubahStatusAkhir(
   setStatus: (value: OverallStatus) => void,
   setOverridden: (value: boolean) => void,
@@ -20,7 +17,6 @@ export function buatPengubahStatusAkhir(
   };
 }
 
-/** Satu konfirmasi, dua cakupan: UNIT menghapus baris, BULAN mengosongkan rekam. */
 export function buatKonfirmasiHapus(
   onHapusBulan?: () => void,
   onHapusUnit?: () => void,
@@ -31,7 +27,6 @@ export function buatKonfirmasiHapus(
   };
 }
 
-/** Terbitkan: tulis ke API dulu; form tetap terbuka bila mutasi melaporkan galat. */
 export async function terbitkanLaporan(
   report: InspectionReport,
   kirim: (report: InspectionReport) => void | Promise<void>,
