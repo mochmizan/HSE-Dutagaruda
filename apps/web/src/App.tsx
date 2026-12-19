@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { addMonths, subMonths, format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
 import { HseSidebar, TombolPerluas } from '@/features/navigation';
-import { LoginScreen, useSesi, useKeluar, usePulihkanProyek } from '@/features/auth';
+import { LoginScreen, useSesi, useKeluar, usePulihkanProyek, type SesiPengguna } from '@/features/auth';
 import { PenyediaLokasi, useKonteksLokasi } from '@/features/konteksLokasi';
 import { HseCalendar } from '@/features/calendar';
 import { PetaProyek } from '@/features/peta';
@@ -140,8 +140,13 @@ function bersihkanQueryCetak() {
   }
 }
 
-function AppIsi() {
-  const sesi = useSesi();
+interface AppIsiProps {
+  sesiData: SesiPengguna;
+  isDarkMode: boolean;
+  onToggleTheme: (e?: React.MouseEvent) => void;
+}
+
+function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
   const keluar = useKeluar();
   const pulihkanProyek = usePulihkanProyek();
   const dipulihkan = useRef<string | null>(null);
@@ -155,9 +160,6 @@ function AppIsi() {
   const [autoPrint] = useState<boolean>(bacaAutoPrint);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const toggleCollapsed = () => setIsCollapsed((v) => !v);
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
 
   const [currentDate, setCurrentDate] = useState<Date>(() => hariIni());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -186,81 +188,10 @@ function AppIsi() {
   });
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
-
-  useEffect(() => {
-    const s = sesi.data;
-    if (!s || s.perusahaanId || dipulihkan.current === s.id) return;
-    dipulihkan.current = s.id;
+    if (sesiData.perusahaanId || dipulihkan.current === sesiData.id) return;
+    dipulihkan.current = sesiData.id;
     pulihkanRef.current();
-  }, [sesi.data]);
-
-  const toggleTheme = (e?: React.MouseEvent) => {
-    const isAppearanceTransition =
-      typeof document !== 'undefined' &&
-      'startViewTransition' in document &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!isAppearanceTransition) {
-      setIsDarkMode((prev) => !prev);
-      return;
-    }
-
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-
-    if (e?.currentTarget) {
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
-    } else if (e?.clientX && e?.clientY) {
-      x = e.clientX;
-      y = e.clientY;
-    }
-
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    type DocumentWithTransition = Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-    const doc = document as DocumentWithTransition;
-    if (!doc.startViewTransition) {
-      setIsDarkMode((prev) => !prev);
-      return;
-    }
-
-    const transition = doc.startViewTransition(() => {
-      flushSync(() => {
-        setIsDarkMode((prev) => !prev);
-      });
-    });
-
-    transition.ready.then(() => {
-      const clipPath = [
-        `circle(0px at ${x}px ${y}px)`,
-        `circle(${endRadius}px at ${x}px ${y}px)`,
-      ];
-
-      document.documentElement.animate(
-        {
-          clipPath,
-        },
-        {
-          duration: 450,
-          easing: 'cubic-bezier(0.2, 0, 0, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        }
-      );
-    });
-  };
+  }, [sesiData]);
 
   const handlePrevMonth = () => setCurrentDate((d) => subMonths(d, 1));
   const handleNextMonth = () => setCurrentDate((d) => addMonths(d, 1));
@@ -269,19 +200,6 @@ function AppIsi() {
     setCurrentDate(today);
     setSelectedDate(today);
   };
-
-  if (sesi.isPending) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-main)] text-[var(--muted)] gap-2 text-xs">
-        <Loader2 size={14} className="animate-spin" />
-        <span>Memeriksa sesi…</span>
-      </div>
-    );
-  }
-
-  if (!sesi.data) {
-    return <LoginScreen />;
-  }
 
   const sidebarActiveView =
     currentView === 'hydrant-cetak'
@@ -303,10 +221,10 @@ function AppIsi() {
         activeCategoryFilter={activeCategoryFilter}
         onSelectCategoryFilter={setActiveCategoryFilter}
         isDarkMode={isDarkMode}
-        onToggleTheme={toggleTheme}
+        onToggleTheme={onToggleTheme}
         currentView={sidebarActiveView}
         onNavigateView={setCurrentView}
-        namaPengguna={sesi.data.nama}
+        namaPengguna={sesiData.nama}
         onKeluar={() => keluar.mutate()}
         keluarBerjalan={keluar.isPending}
         isCollapsed={isCollapsed}
@@ -515,9 +433,101 @@ function AppIsi() {
 }
 
 export function App() {
+  const sesi = useSesi();
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  const toggleTheme = (e?: React.MouseEvent) => {
+    const isAppearanceTransition =
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!isAppearanceTransition) {
+      setIsDarkMode((prev) => !prev);
+      return;
+    }
+
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+
+    if (e?.currentTarget) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    } else if (e?.clientX && e?.clientY) {
+      x = e.clientX;
+      y = e.clientY;
+    }
+
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    type DocumentWithTransition = Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    const doc = document as DocumentWithTransition;
+    if (!doc.startViewTransition) {
+      setIsDarkMode((prev) => !prev);
+      return;
+    }
+
+    const transition = doc.startViewTransition(() => {
+      flushSync(() => {
+        setIsDarkMode((prev) => !prev);
+      });
+    });
+
+    transition.ready.then(() => {
+      const clipPath = [
+        `circle(0px at ${x}px ${y}px)`,
+        `circle(${endRadius}px at ${x}px ${y}px)`,
+      ];
+
+      document.documentElement.animate(
+        {
+          clipPath,
+        },
+        {
+          duration: 450,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+    });
+  };
+
+  if (sesi.isPending) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-main)] text-[var(--muted)] gap-2 text-xs">
+        <Loader2 size={14} className="animate-spin" />
+        <span>Memeriksa sesi…</span>
+      </div>
+    );
+  }
+
+  if (!sesi.data) {
+    return <LoginScreen />;
+  }
+
   return (
     <PenyediaLokasi>
-      <AppIsi />
+      <AppIsi
+        sesiData={sesi.data}
+        isDarkMode={isDarkMode}
+        onToggleTheme={toggleTheme}
+      />
     </PenyediaLokasi>
   );
 }

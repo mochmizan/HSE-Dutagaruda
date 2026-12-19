@@ -8,40 +8,71 @@ import { ApiError } from './client';
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api';
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers || {});
   const body = init.body;
   if (body !== undefined && !(body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
-  if (!res.ok) {
-    let detail: unknown = null;
-    try {
-      detail = await res.json();
-    } catch {
-      try {
-        detail = await res.text();
-      } catch {
-        detail = null;
-      }
+  const controller = new AbortController();
+  let timedOut = false;
+  const externalSignal = init.signal;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
     }
-    const pesan =
-      typeof detail === 'object' && detail !== null && 'detail' in detail
-        ? String((detail as { detail: unknown }).detail)
-        : typeof detail === 'object' && detail !== null && 'message' in detail
-          ? String((detail as { message: unknown }).message)
-          : `Permintaan gagal (${res.status}).`;
-    throw new ApiError(res.status, res.statusText, { pesan, detail });
   }
-  if (res.status === 204) return {} as T;
-  const text = await res.text();
-  if (!text) return {} as T;
-  return JSON.parse(text) as T;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      let detail: unknown = null;
+      try {
+        detail = await res.json();
+      } catch {
+        try {
+          detail = await res.text();
+        } catch {
+          detail = null;
+        }
+      }
+      const pesan =
+        typeof detail === 'object' && detail !== null && 'detail' in detail
+          ? String((detail as { detail: unknown }).detail)
+          : typeof detail === 'object' && detail !== null && 'message' in detail
+            ? String((detail as { message: unknown }).message)
+            : `Permintaan gagal (${res.status}).`;
+      throw new ApiError(res.status, res.statusText, { pesan, detail });
+    }
+    if (res.status === 204) return {} as T;
+    const text = await res.text();
+    if (!text) return {} as T;
+    return JSON.parse(text) as T;
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiError(408, 'Request Timeout', {
+        pesan: 'Koneksi ke server habis waktu. Periksa jaringan lalu coba lagi.',
+      });
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
+  }
 }
 
 export const liveGet = <T>(path: string) => apiFetch<T>(path, { method: 'GET' });

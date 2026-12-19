@@ -1,6 +1,21 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Loader2, AlertCircle } from 'lucide-react';
+import { ApiError } from '@/services/api/client';
 import { useMasuk } from './sesi';
+
+export function formatPesanGagalMasuk(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 401 && err.statusText !== 'Session Missing') {
+      return 'Email atau kata sandi salah. Coba lagi.';
+    }
+    const pesan = (err.data as { pesan?: unknown } | undefined)?.pesan;
+    if (typeof pesan === 'string' && pesan.trim()) {
+      return pesan;
+    }
+    return err.message || 'Gagal menghubungi server. Coba lagi.';
+  }
+  return 'Gagal menghubungi server. Coba lagi.';
+}
 
 /** Layar masuk — email + sandi, gaya Notion-Kit, label K3 Bahasa Indonesia. */
 export const LoginScreen: React.FC = () => {
@@ -13,10 +28,7 @@ export const LoginScreen: React.FC = () => {
     masuk.mutate({ email, sandi });
   };
 
-  const pesanGagal =
-    masuk.isError
-      ? 'Email atau kata sandi salah. Coba lagi.'
-      : null;
+  const pesanGagal = masuk.isError ? formatPesanGagalMasuk(masuk.error) : null;
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-main)] px-4 select-none">

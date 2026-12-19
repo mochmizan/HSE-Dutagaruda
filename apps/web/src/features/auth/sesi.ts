@@ -206,10 +206,18 @@ export function useMasuk() {
         email: masukan.email.trim(),
         password: masukan.sandi,
       });
-      // Sesi baru selalu lahir tanpa organisasi aktif: pasang proyek yang
-      // tercatat di server, bukan menebak organisasi pertama.
-      await pulihkanProyek();
-      return ambilSesi();
+      try {
+        await pulihkanProyek();
+      } catch {
+        /* App fallback handles recovery */
+      }
+      const sesi = await ambilSesi();
+      if (!sesi) {
+        throw new ApiError(401, 'Session Missing', {
+          pesan: 'Sesi gagal disimpan. Pastikan cookie diizinkan untuk situs ini lalu coba lagi.',
+        });
+      }
+      return sesi;
     },
     onSuccess: (sesi) => {
       qc.setQueryData(['sesi'], sesi);
