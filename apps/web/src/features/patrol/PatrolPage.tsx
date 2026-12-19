@@ -10,6 +10,7 @@ import {
   petakanTemuanPatroli,
   useHapusTemuanPatroli,
   useLaporanPatroli,
+  useUbahTemuanPatroli,
   useUnggahFotoTemuanPatroli,
 } from '@/services/api/queries';
 import { AddPatrolFindingModal } from './AddPatrolFindingModal';
@@ -37,6 +38,7 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
   const qc = useQueryClient();
   const laporanQuery = useLaporanPatroli();
   const unggahFoto = useUnggahFotoTemuanPatroli();
+  const ubahTemuan = useUbahTemuanPatroli();
   const hapusTemuan = useHapusTemuanPatroli();
 
   const [bulan, setBulan] = useState<Date>(() => {
@@ -117,6 +119,10 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
       },
       { onSuccess: () => setIsAddOpen(false) },
     );
+  };
+
+  const handleUbahCaption = async (findingId: string, description: string) => {
+    await ubahTemuan.mutateAsync({ findingId, description });
   };
 
   const handleKonfirmasiHapus = () => {
@@ -217,7 +223,12 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
       }
       isi={
         <div className="space-y-3 pb-8 flex-1">
-          <PatrolFeed findings={tampil} totalBulan={umpanBulan.length} onHapus={setKonfirmasiHapusId} />
+          <PatrolFeed
+            findings={tampil}
+            totalBulan={umpanBulan.length}
+            onHapus={setKonfirmasiHapusId}
+            onUbahCaption={handleUbahCaption}
+          />
         </div>
       }
       tandaTangan={<PatrolPrintSignatures />}

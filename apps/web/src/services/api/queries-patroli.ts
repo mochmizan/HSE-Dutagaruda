@@ -45,6 +45,23 @@ export function useUnggahFotoTemuanPatroli() {
   });
 }
 
+export function useUbahTemuanPatroli() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { findingId: string; description: string; locationNote?: string | null }) =>
+      k.ubahTemuanPatroli(args.findingId, {
+        description: args.description,
+        ...(args.locationNote !== undefined ? { locationNote: args.locationNote } : {}),
+      }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: kunci.laporanPatroli });
+      void qc.invalidateQueries({ queryKey: ['patroli'] });
+      void qc.invalidateQueries({ queryKey: ['umpan'] });
+    },
+    onError: (err) => window.alert(gagal(err)),
+  });
+}
+
 /** Optimistic: temuan hilang seketika, rollback saat gagal. */
 export function useHapusTemuanPatroli() {
   const qc = useQueryClient();

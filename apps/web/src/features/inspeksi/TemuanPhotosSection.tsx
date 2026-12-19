@@ -29,7 +29,6 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
   onUbahCaptionFoto,
 }) => {
   const [temuanIndex, setTemuanIndex] = useState(0);
-  const [komentarBaru, setKomentarBaru] = useState('');
   const [editCaption, setEditCaption] = useState('');
 
   const safeIndex = temuanFoto.length > 0 ? Math.min(temuanIndex, temuanFoto.length - 1) : 0;
@@ -50,10 +49,8 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
   };
 
   const handleUploadTemuan = (files: File[]) => {
-    const caption = komentarBaru.trim() || 'Temuan dokumentasi';
     const ts = formatWaktuSekarang();
-    onUnggahTemuan(files, caption, ts);
-    setKomentarBaru('');
+    onUnggahTemuan(files, '', ts);
     setTemuanIndex(temuanFoto.length);
   };
 
@@ -81,21 +78,6 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
           />
         )}
       </div>
-
-      {!terbit && (
-        <div className="space-y-1">
-          <label className="block text-[10px] font-semibold text-[var(--secondary)]">
-            Komentar untuk foto temuan baru (opsional)
-          </label>
-          <input
-            type="text"
-            value={komentarBaru}
-            onChange={(e) => setKomentarBaru(e.target.value)}
-            placeholder="Tuliskan keterangan temuan sebelum mengunggah foto…"
-            className="w-full text-[11px] px-2 py-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-sidebar)]/50 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-amber-500"
-          />
-        </div>
-      )}
 
       {!activeTemuan ? (
         <div className="rounded-[5px] border border-dashed border-[var(--border-strong)] py-4 px-2 flex flex-col items-center justify-center text-center text-[10px] text-[var(--muted)] gap-1">

@@ -32,6 +32,11 @@ const findingPhotoFormSchema = z.object({
   locationNote: z.string().optional(),
 });
 
+const findingPatchSchema = z.object({
+  description: z.string().trim().min(1, "Uraian temuan wajib diisi."),
+  locationNote: z.string().nullable().optional(),
+});
+
 export const patrolApp = new Hono()
   .use("*", requireSession)
 
@@ -264,6 +269,35 @@ export const patrolApp = new Hono()
   const url = await presignedGet(rows[0].s3Key, 60);
   return c.redirect(url, 302);
   })
+
+  .patch(
+  "/findings/:fid",
+  zValidator("param", findingParamSchema.pick({ fid: true })),
+  zValidator("json", findingPatchSchema),
+  async (c) => {
+    const { fid } = c.req.valid("param");
+    const owned = companyId(c);
+    const body = c.req.valid("json");
+    const existing = await db
+      .select()
+      .from(safetyPatrolFindings)
+      .where(and(eq(safetyPatrolFindings.id, fid), eq(safetyPatrolFindings.companyId, owned)))
+      .limit(1);
+    if (existing.length === 0) throw notFound("Temuan patroli");
+    const patch: { description: string; locationNote?: string | null } = {
+      description: body.description,
+    };
+    if (body.locationNote !== undefined) {
+      patch.locationNote = body.locationNote;
+    }
+    const [row] = await db
+      .update(safetyPatrolFindings)
+      .set(patch)
+      .where(and(eq(safetyPatrolFindings.id, fid), eq(safetyPatrolFindings.companyId, owned)))
+      .returning();
+    return c.json(row);
+  },
+  )
 
   .delete("/findings/:fid", zValidator("param", findingParamSchema.pick({ fid: true })), async (c) => {
   const { fid } = c.req.valid("param");

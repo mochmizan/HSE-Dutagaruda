@@ -214,6 +214,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
   // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
   const [petugasHeader, setPetugasHeader] = useState('Petugas Pemeriksa :');
   const [petugasNama, setPetugasNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
+  const [tabelPetugas, setTabelPetugas] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
   const [petugasJabatan, setPetugasJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
   const [diketahuiHeader, setDiketahuiHeader] = useState('Diketahui Oleh :');
   const [diketahuiNama, setDiketahuiNama] = useState('');
@@ -282,6 +283,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
       buktiSlot,
       petugasHeader,
       petugasNama,
+      tabelPetugas,
       petugasJabatan,
       diketahuiHeader,
       diketahuiNama,
@@ -314,7 +316,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
           nozzle: mapStatusAlat(insp?.nozzle),
           valve: mapStatusAlat(insp?.valvePillar),
           tanggal: tanggalSingkat(insp?.createdAt),
-          petugas: insp ? petugasNama.trim() : '',
+          petugas: insp ? (tabelPetugas.trim() || petugasNama.trim()) : '',
           temuan,
           rekomendasi,
         };
@@ -343,6 +345,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
       perUnit,
       petugasHeader,
       petugasNama,
+      tabelPetugas,
       petugasJabatan,
       diketahuiHeader,
       diketahuiNama,
@@ -381,6 +384,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
     setHeaderKeterangan('Keterangan : Standar (✓), Tidak Standar (X)');
     setPetugasHeader('Petugas Pemeriksa :');
     setPetugasNama(PENANDATANGAN_DEFAULT.petugas.nama);
+    setTabelPetugas(PENANDATANGAN_DEFAULT.petugas.nama);
     setPetugasJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
     setDiketahuiHeader('Diketahui Oleh :');
     setDiketahuiNama('');
@@ -488,7 +492,10 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
             headerLabel: petugasHeader,
             onHeaderLabelChange: setPetugasHeader,
             nama: petugasNama,
-            onNamaChange: setPetugasNama,
+            onNamaChange: (val: string) => {
+              setPetugasNama(val);
+              if (val.trim()) setTabelPetugas(val);
+            },
             jabatan: petugasJabatan,
             onJabatanChange: setPetugasJabatan,
           },

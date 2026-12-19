@@ -5,11 +5,18 @@ import { Camera, Trash2 } from 'lucide-react';
 interface PhotoCardProps {
   imageUrl: string;
   caption: string;
+  captionSlot?: React.ReactNode;
   onDelete?: () => void;
   deleteTitle?: string;
 }
 
-export const PhotoCard: React.FC<PhotoCardProps> = ({ imageUrl, caption, onDelete, deleteTitle = 'Hapus foto' }) => (
+export const PhotoCard: React.FC<PhotoCardProps> = ({
+  imageUrl,
+  caption,
+  captionSlot,
+  onDelete,
+  deleteTitle = 'Hapus foto',
+}) => (
   <div className="group relative flex flex-col justify-between w-full h-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-main)] p-4 hover:border-[var(--border-strong)] hover:shadow-md transition-all print:border-none print:p-0 print:bg-transparent print:break-inside-avoid print:shadow-none">
     <div className="w-full aspect-[4/5] overflow-hidden rounded-[7px] bg-[var(--bg-sidebar)] border border-[var(--border)]/40 relative print:border-none print:rounded-none print:bg-transparent print:aspect-auto print:max-h-[290px] print:flex print:items-center print:justify-center">
       {imageUrl ? (
@@ -36,9 +43,11 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({ imageUrl, caption, onDelet
       )}
     </div>
     <div className="mt-5 mb-1 min-h-[44px] flex flex-col items-center justify-center text-center w-full px-2">
-      <p className="text-xs sm:text-sm font-medium text-[var(--primary)] print:text-black print:text-xs print:font-normal leading-snug">
-        {caption}
-      </p>
+      {captionSlot ?? (
+        <p className="text-xs sm:text-sm font-medium text-[var(--primary)] print:text-black print:text-xs print:font-normal leading-snug">
+          {caption}
+        </p>
+      )}
     </div>
   </div>
 );

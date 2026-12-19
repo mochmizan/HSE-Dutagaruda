@@ -74,7 +74,7 @@ function useFotoSlotApar(inspeksiIds: string[]): { peta: Record<string, FotoSlot
                 slot.temuan.push({
                   id: f.id,
                   src: url,
-                  caption: (f.caption ?? '').trim() || 'Catatan temuan tambahan',
+                  caption: (f.caption ?? '').trim(),
                 });
                 continue;
               }

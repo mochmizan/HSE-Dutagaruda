@@ -13,6 +13,8 @@ interface InspectionOutcomeFieldProps {
   onUbahOverallStatus: (value: OverallStatus) => void;
   onUbahNotes: (value: string) => void;
   onUbahTindakLanjut: (value: string) => void;
+  tampilkanCatatanTambahan?: boolean;
+  tampilkanRekomendasi?: boolean;
 }
 
 export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
@@ -27,6 +29,8 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
   onUbahOverallStatus,
   onUbahNotes,
   onUbahTindakLanjut,
+  tampilkanCatatanTambahan = true,
+  tampilkanRekomendasi = true,
 }) => (
   <>
     <div className="p-3 rounded-[6px] border border-[var(--border)] bg-[var(--bg-sidebar)] space-y-2">
@@ -65,32 +69,36 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
       )}
     </div>
 
-    <div className="space-y-1">
-      <label className="text-xs font-semibold text-[var(--primary)]">
-        Catatan Temuan Tambahan
-      </label>
-      <textarea
-        rows={2}
-        value={notes}
-        onChange={(e) => onUbahNotes(e.target.value)}
-        disabled={terbit}
-        placeholder={placeholderCatatan}
-        className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
-      />
-    </div>
+    {tampilkanCatatanTambahan && (
+      <div className="space-y-1">
+        <label className="text-xs font-semibold text-[var(--primary)]">
+          Catatan Temuan Tambahan
+        </label>
+        <textarea
+          rows={2}
+          value={notes}
+          onChange={(e) => onUbahNotes(e.target.value)}
+          disabled={terbit}
+          placeholder={placeholderCatatan}
+          className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
+        />
+      </div>
+    )}
 
-    <div className="space-y-1">
-      <label className="text-xs font-semibold text-[var(--primary)]">
-        Tindakan Rekomendasi
-      </label>
-      <textarea
-        rows={2}
-        value={tindakLanjut}
-        onChange={(e) => onUbahTindakLanjut(e.target.value)}
-        disabled={terbit}
-        placeholder={placeholderTindakLanjut}
-        className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
-      />
-    </div>
+    {tampilkanRekomendasi && (
+      <div className="space-y-1">
+        <label className="text-xs font-semibold text-[var(--primary)]">
+          Tindakan Rekomendasi
+        </label>
+        <textarea
+          rows={2}
+          value={tindakLanjut}
+          onChange={(e) => onUbahTindakLanjut(e.target.value)}
+          disabled={terbit}
+          placeholder={placeholderTindakLanjut}
+          className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
+        />
+      </div>
+    )}
   </>
 );

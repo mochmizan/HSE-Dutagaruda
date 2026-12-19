@@ -378,6 +378,11 @@ export const unggahFotoTemuanPatroli = async (
 export const urlFotoTemuanPatroli = (fid: string) =>
   `${liveApiBase()}/safety-patrol-reports/findings/${encodeURIComponent(fid)}/photo`;
 
+export const ubahTemuanPatroli = (
+  findingId: string,
+  body: { description: string; locationNote?: string | null },
+) => livePatch<ApiTemuanPatroli>(`/safety-patrol-reports/findings/${findingId}`, body);
+
 export const hapusTemuanPatroli = (fid: string) =>
   liveDelete(`/safety-patrol-reports/findings/${fid}`);
 
