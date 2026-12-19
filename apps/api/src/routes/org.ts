@@ -15,6 +15,7 @@ import {
 } from "../db/schema.js";
 import { companyId, requireSession } from "../auth/middleware.js";
 import { blockedByChildren, listPage, newId, notFound } from "./helpers.js";
+import { snapshotToTrash } from "./trash-helper.js";
 import {
   companyBodySchema,
   idParamSchema,
@@ -413,6 +414,8 @@ export const zonesApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(zones)
@@ -430,6 +433,16 @@ export const zonesApp = new Hono()
     .where(eq(aparUnits.zoneId, id))
     .limit(1);
   if (hKids.length > 0 || aKids.length > 0) throw blockedByChildren("Zona");
-  await db.delete(zones).where(eq(zones.id, id));
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "zone",
+      entityId: id,
+      label: `Zona ${rows[0].name}`,
+      payload: { zone: rows[0] },
+      deletedBy,
+    });
+    await tx.delete(zones).where(eq(zones.id, id));
+  });
   return c.json({ ok: true });
 });

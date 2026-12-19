@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, ChevronDown, Plus, ShieldCheck } from 'lucide-react';
+import { Building2, ChevronDown, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import type { LokasiRingkas } from '../konteksLokasi';
 import type { KeadaanLokasi } from './aksiSidebar';
 import type { HitungLokasi, MenuAksi, ViewHalaman } from './sidebarTypes';
@@ -199,5 +199,23 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
         className="w-full text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] px-2.5 py-1 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none"
       />
     )}
+
+    <div className="pt-2 mt-2 border-t border-[var(--border)]">
+      <button
+        type="button"
+        onClick={() => onNavigateView?.('trash')}
+        className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-[4px] cursor-pointer transition-colors pressable-subtle ${
+          currentView === 'trash'
+            ? 'bg-[var(--bg-active)] font-semibold text-[var(--primary)]'
+            : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+        }`}
+      >
+        <Trash2 size={13} className={currentView === 'trash' ? 'text-[#2383e2]' : 'text-[var(--muted)]'} />
+        <span className="flex-1 text-left truncate">Sampah &amp; Backup</span>
+        {currentView === 'trash' && (
+          <span className="w-1.5 h-1.5 rounded-full bg-[#2383e2]" />
+        )}
+      </button>
+    </div>
   </div>
 );

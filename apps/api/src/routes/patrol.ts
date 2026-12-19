@@ -17,6 +17,7 @@ import {
   parseAndStoreImage,
   periodRange,
 } from "./helpers.js";
+import { snapshotToTrash } from "./trash-helper.js";
 import { presignedGet } from "../storage.js";
 import {
   idParamSchema,
@@ -321,13 +322,34 @@ export const patrolApp = new Hono()
   .delete("/findings/:fid", zValidator("param", findingParamSchema.pick({ fid: true })), async (c) => {
   const { fid } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(safetyPatrolFindings)
     .where(and(eq(safetyPatrolFindings.id, fid), eq(safetyPatrolFindings.companyId, owned)))
     .limit(1);
   if (rows.length === 0) throw notFound("Temuan patroli");
-  await db.delete(safetyPatrolFindings).where(eq(safetyPatrolFindings.id, fid));
-  await deleteObjectsBestEffort([rows[0].s3Key]);
+  const reportRows = await db
+    .select()
+    .from(safetyPatrolReports)
+    .where(
+      and(
+        eq(safetyPatrolReports.id, rows[0].reportId),
+        eq(safetyPatrolReports.companyId, owned),
+      ),
+    )
+    .limit(1);
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "patrol_finding",
+      entityId: fid,
+      label: rows[0].description.slice(0, 80),
+      payload: { finding: rows[0], report: reportRows[0] ?? null },
+      deletedBy,
+    });
+    await tx.delete(safetyPatrolFindings).where(eq(safetyPatrolFindings.id, fid));
+  });
   return c.json({ ok: true });
 });

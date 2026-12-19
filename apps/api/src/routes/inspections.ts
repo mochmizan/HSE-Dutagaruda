@@ -25,13 +25,13 @@ import {
 import { companyId, requireSession } from "../auth/middleware.js";
 import {
   blockedByChildren,
-  deleteObjectsBestEffort,
   duplicateMonth,
   listPage,
   newId,
   notFound,
   periodRange,
 } from "./helpers.js";
+import { snapshotToTrash } from "./trash-helper.js";
 import {
   aparInspectionBodySchema,
   aparRecommendationBodySchema,
@@ -236,6 +236,8 @@ export const hydrantInspectionsApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(hydrantInspections)
@@ -243,25 +245,25 @@ export const hydrantInspectionsApp = new Hono()
     .limit(1);
   if (rows.length === 0) throw notFound("Inspeksi hidran");
   const force = c.req.query("force") === "1";
-  const attached = await db
-    .select({ id: photos.id })
-    .from(photos)
-    .where(eq(photos.hydrantInspectionId, id))
-    .limit(1);
-  if (attached.length > 0 && !force) throw blockedByChildren("Inspeksi hidran");
-  if (!force) {
-    await db.delete(hydrantInspections).where(eq(hydrantInspections.id, id));
-    return c.json({ ok: true });
-  }
   const foto = await db
-    .select({ s3Key: photos.s3Key })
+    .select()
     .from(photos)
     .where(eq(photos.hydrantInspectionId, id));
+  if (foto.length > 0 && !force) throw blockedByChildren("Inspeksi hidran");
   await db.transaction(async (tx) => {
-    await tx.delete(photos).where(eq(photos.hydrantInspectionId, id));
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "hydrant_inspection",
+      entityId: id,
+      label: `Inspeksi Hydrant ${rows[0].period.slice(0, 7)}`,
+      payload: { inspection: rows[0], photos: foto },
+      deletedBy,
+    });
+    if (foto.length > 0) {
+      await tx.delete(photos).where(eq(photos.hydrantInspectionId, id));
+    }
     await tx.delete(hydrantInspections).where(eq(hydrantInspections.id, id));
   });
-  await deleteObjectsBestEffort(foto.map((f) => f.s3Key));
   return c.json({ ok: true });
 });
 
@@ -478,6 +480,8 @@ export const aparInspectionsApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(aparInspections)
@@ -485,25 +489,25 @@ export const aparInspectionsApp = new Hono()
     .limit(1);
   if (rows.length === 0) throw notFound("Inspeksi APAR");
   const force = c.req.query("force") === "1";
-  const attached = await db
-    .select({ id: photos.id })
-    .from(photos)
-    .where(eq(photos.aparInspectionId, id))
-    .limit(1);
-  if (attached.length > 0 && !force) throw blockedByChildren("Inspeksi APAR");
-  if (!force) {
-    await db.delete(aparInspections).where(eq(aparInspections.id, id));
-    return c.json({ ok: true });
-  }
   const foto = await db
-    .select({ s3Key: photos.s3Key })
+    .select()
     .from(photos)
     .where(eq(photos.aparInspectionId, id));
+  if (foto.length > 0 && !force) throw blockedByChildren("Inspeksi APAR");
   await db.transaction(async (tx) => {
-    await tx.delete(photos).where(eq(photos.aparInspectionId, id));
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "apar_inspection",
+      entityId: id,
+      label: `Inspeksi APAR ${rows[0].period.slice(0, 7)}`,
+      payload: { inspection: rows[0], photos: foto },
+      deletedBy,
+    });
+    if (foto.length > 0) {
+      await tx.delete(photos).where(eq(photos.aparInspectionId, id));
+    }
     await tx.delete(aparInspections).where(eq(aparInspections.id, id));
   });
-  await deleteObjectsBestEffort(foto.map((f) => f.s3Key));
   return c.json({ ok: true });
 });
 
@@ -667,14 +671,30 @@ export const p3kInspectionsApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(p3kInspections)
     .where(and(eq(p3kInspections.id, id), eq(p3kInspections.companyId, owned)))
     .limit(1);
   if (rows.length === 0) throw notFound("Inspeksi P3K");
-  await db.delete(p3kInspectionItems).where(eq(p3kInspectionItems.inspectionId, id));
-  await db.delete(p3kInspections).where(eq(p3kInspections.id, id));
+  const items = await db
+    .select()
+    .from(p3kInspectionItems)
+    .where(eq(p3kInspectionItems.inspectionId, id));
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "p3k_inspection",
+      entityId: id,
+      label: `Inspeksi P3K ${rows[0].period.slice(0, 7)}`,
+      payload: { inspection: rows[0], items },
+      deletedBy,
+    });
+    await tx.delete(p3kInspectionItems).where(eq(p3kInspectionItems.inspectionId, id));
+    await tx.delete(p3kInspections).where(eq(p3kInspections.id, id));
+  });
   return c.json({ ok: true });
   })
 

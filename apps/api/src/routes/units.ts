@@ -18,11 +18,11 @@ import {
 import { companyId, requireSession } from "../auth/middleware.js";
 import {
   blockedByChildren,
-  deleteObjectsBestEffort,
   listPage,
   newId,
   notFound,
 } from "./helpers.js";
+import { snapshotToTrash } from "./trash-helper.js";
 import {
   aparUnitBodySchema,
   hydrantUnitBodySchema,
@@ -182,6 +182,8 @@ export const hydrantUnitsApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(hydrantUnits)
@@ -189,37 +191,34 @@ export const hydrantUnitsApp = new Hono()
     .limit(1);
   if (rows.length === 0) throw notFound("Unit hidran");
   const force = c.req.query("force") === "1";
-  const kids = await db
-    .select({ id: hydrantInspections.id })
-    .from(hydrantInspections)
-    .where(eq(hydrantInspections.unitId, id))
-    .limit(1);
-  if (kids.length > 0 && !force) throw blockedByChildren("Unit hidran");
-  if (!force) {
-    await db.delete(hydrantUnits).where(eq(hydrantUnits.id, id));
-    return c.json({ ok: true });
-  }
   const semua = await db
-    .select({ id: hydrantInspections.id })
+    .select()
     .from(hydrantInspections)
     .where(eq(hydrantInspections.unitId, id));
+  if (semua.length > 0 && !force) throw blockedByChildren("Unit hidran");
   const idsInspeksi = semua.map((r) => r.id);
-  let kunciFoto: string[] = [];
-  if (idsInspeksi.length > 0) {
-    const foto = await db
-      .select({ s3Key: photos.s3Key })
-      .from(photos)
-      .where(inArray(photos.hydrantInspectionId, idsInspeksi));
-    kunciFoto = foto.map((f) => f.s3Key);
-    await db.transaction(async (tx) => {
+  const foto =
+    idsInspeksi.length > 0
+      ? await db
+          .select()
+          .from(photos)
+          .where(inArray(photos.hydrantInspectionId, idsInspeksi))
+      : [];
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "hydrant_unit",
+      entityId: id,
+      label: `Unit Hydrant ${rows[0].kode}`,
+      payload: { unit: rows[0], inspections: semua, photos: foto },
+      deletedBy,
+    });
+    if (idsInspeksi.length > 0) {
       await tx.delete(photos).where(inArray(photos.hydrantInspectionId, idsInspeksi));
       await tx.delete(hydrantInspections).where(inArray(hydrantInspections.id, idsInspeksi));
-      await tx.delete(hydrantUnits).where(eq(hydrantUnits.id, id));
-    });
-  } else {
-    await db.delete(hydrantUnits).where(eq(hydrantUnits.id, id));
-  }
-  await deleteObjectsBestEffort(kunciFoto);
+    }
+    await tx.delete(hydrantUnits).where(eq(hydrantUnits.id, id));
+  });
   return c.json({ ok: true });
 });
 
@@ -305,6 +304,8 @@ export const aparUnitsApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(aparUnits)
@@ -312,37 +313,34 @@ export const aparUnitsApp = new Hono()
     .limit(1);
   if (rows.length === 0) throw notFound("Unit APAR");
   const force = c.req.query("force") === "1";
-  const kids = await db
-    .select({ id: aparInspections.id })
-    .from(aparInspections)
-    .where(eq(aparInspections.unitId, id))
-    .limit(1);
-  if (kids.length > 0 && !force) throw blockedByChildren("Unit APAR");
-  if (!force) {
-    await db.delete(aparUnits).where(eq(aparUnits.id, id));
-    return c.json({ ok: true });
-  }
   const semua = await db
-    .select({ id: aparInspections.id })
+    .select()
     .from(aparInspections)
     .where(eq(aparInspections.unitId, id));
+  if (semua.length > 0 && !force) throw blockedByChildren("Unit APAR");
   const idsInspeksi = semua.map((r) => r.id);
-  let kunciFoto: string[] = [];
-  if (idsInspeksi.length > 0) {
-    const foto = await db
-      .select({ s3Key: photos.s3Key })
-      .from(photos)
-      .where(inArray(photos.aparInspectionId, idsInspeksi));
-    kunciFoto = foto.map((f) => f.s3Key);
-    await db.transaction(async (tx) => {
+  const foto =
+    idsInspeksi.length > 0
+      ? await db
+          .select()
+          .from(photos)
+          .where(inArray(photos.aparInspectionId, idsInspeksi))
+      : [];
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "apar_unit",
+      entityId: id,
+      label: `Unit APAR ${rows[0].kode}`,
+      payload: { unit: rows[0], inspections: semua, photos: foto },
+      deletedBy,
+    });
+    if (idsInspeksi.length > 0) {
       await tx.delete(photos).where(inArray(photos.aparInspectionId, idsInspeksi));
       await tx.delete(aparInspections).where(inArray(aparInspections.id, idsInspeksi));
-      await tx.delete(aparUnits).where(eq(aparUnits.id, id));
-    });
-  } else {
-    await db.delete(aparUnits).where(eq(aparUnits.id, id));
-  }
-  await deleteObjectsBestEffort(kunciFoto);
+    }
+    await tx.delete(aparUnits).where(eq(aparUnits.id, id));
+  });
   return c.json({ ok: true });
 });
 
@@ -417,6 +415,8 @@ export const p3kBoxesApp = new Hono()
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
   const owned = companyId(c);
+  const user = c.get("user");
+  const deletedBy = user.name || user.email || user.id;
   const rows = await db
     .select()
     .from(p3kBoxes)
@@ -424,29 +424,35 @@ export const p3kBoxesApp = new Hono()
     .limit(1);
   if (rows.length === 0) throw notFound("Kotak P3K");
   const force = c.req.query("force") === "1";
-  const kids = await db
-    .select({ id: p3kInspections.id })
-    .from(p3kInspections)
-    .where(eq(p3kInspections.boxId, id))
-    .limit(1);
-  if (kids.length > 0 && !force) throw blockedByChildren("Kotak P3K");
-  if (!force) {
-    await db.delete(p3kBoxes).where(eq(p3kBoxes.id, id));
-    return c.json({ ok: true });
-  }
   const semua = await db
-    .select({ id: p3kInspections.id })
+    .select()
     .from(p3kInspections)
     .where(eq(p3kInspections.boxId, id));
+  if (semua.length > 0 && !force) throw blockedByChildren("Kotak P3K");
   const idsInspeksi = semua.map((r) => r.id);
-  if (idsInspeksi.length > 0) {
-    await db.transaction(async (tx) => {
-      await tx.delete(p3kInspectionItems).where(inArray(p3kInspectionItems.inspectionId, idsInspeksi));
-      await tx.delete(p3kInspections).where(inArray(p3kInspections.id, idsInspeksi));
-      await tx.delete(p3kBoxes).where(eq(p3kBoxes.id, id));
+  const butir =
+    idsInspeksi.length > 0
+      ? await db
+          .select()
+          .from(p3kInspectionItems)
+          .where(inArray(p3kInspectionItems.inspectionId, idsInspeksi))
+      : [];
+  await db.transaction(async (tx) => {
+    await snapshotToTrash(tx, {
+      companyId: owned,
+      entityType: "p3k_box",
+      entityId: id,
+      label: `Kotak P3K ${rows[0].name}`,
+      payload: { box: rows[0], inspections: semua, items: butir },
+      deletedBy,
     });
-  } else {
-    await db.delete(p3kBoxes).where(eq(p3kBoxes.id, id));
-  }
+    if (idsInspeksi.length > 0) {
+      await tx
+        .delete(p3kInspectionItems)
+        .where(inArray(p3kInspectionItems.inspectionId, idsInspeksi));
+      await tx.delete(p3kInspections).where(inArray(p3kInspections.id, idsInspeksi));
+    }
+    await tx.delete(p3kBoxes).where(eq(p3kBoxes.id, id));
+  });
   return c.json({ ok: true });
 });

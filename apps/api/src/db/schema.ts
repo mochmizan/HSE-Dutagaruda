@@ -4,6 +4,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   real,
@@ -476,4 +477,24 @@ export const pdfJobs = pgTable(
       .notNull(),
   },
   (t) => [index("pdf_jobs_company_id_idx").on(t.companyId)],
+);
+
+export const trashItems = pgTable(
+  "trash_items",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    label: text("label").notNull(),
+    payload: jsonb("payload").notNull(),
+    deletedBy: text("deleted_by").notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("trash_items_company_deleted_idx").on(t.companyId, t.deletedAt)],
 );

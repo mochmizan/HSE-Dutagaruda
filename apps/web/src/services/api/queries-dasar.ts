@@ -26,6 +26,7 @@ export const kunci = {
   inspeksiP3k: ['inspeksi-p3k'] as const,
   laporanPatroli: ['laporan-patroli'] as const,
   umpan: (month: Period) => ['umpan', month] as const,
+  sampah: ['sampah'] as const,
 };
 
 export function gagal(err: unknown): string {

@@ -85,6 +85,13 @@
       "when": 1793120000000,
       "tag": "0011_orientasi_foto",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793125000000,
+      "tag": "0012_sampah_backup",
+      "breakpoints": true
     }
   ]
 }

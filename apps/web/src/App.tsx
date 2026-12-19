@@ -23,7 +23,8 @@ type AppView =
   | 'patrol'
   | 'patrol-cetak'
   | 'patrol-kebersihan'
-  | 'patrol-kebersihan-cetak';
+  | 'patrol-kebersihan-cetak'
+  | 'trash';
 
 function ambilParamCetak(nama: string): string | null {
   try {
@@ -120,6 +121,9 @@ const P3kPrintPreview = lazy(() =>
 const PatrolPage = lazy(() => import('@/features/patrol').then((m) => ({ default: m.PatrolPage })));
 const PatrolPrintPreview = lazy(() =>
   import('@/features/patrol').then((m) => ({ default: m.PatrolPrintPreview }))
+);
+const TrashPage = lazy(() =>
+  import('@/features/trash').then((m) => ({ default: m.TrashPage }))
 );
 
 function bersihkanQueryCetak() {
@@ -468,6 +472,13 @@ function AppIsi() {
         <Suspense fallback={<HalamanMemuat />}>
           <PatrolPage
             variant="kebersihan"
+            isCollapsed={isCollapsed}
+            onToggleCollapsed={toggleCollapsed}
+          />
+        </Suspense>
+      ) : currentView === 'trash' ? (
+        <Suspense fallback={<HalamanMemuat />}>
+          <TrashPage
             isCollapsed={isCollapsed}
             onToggleCollapsed={toggleCollapsed}
           />

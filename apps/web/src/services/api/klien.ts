@@ -599,3 +599,35 @@ export const eksporPdf = (category: KategoriEkspor, refId: string) =>
   livePost<{ id: string; category: string; status: string }>(`/export/${category}/${refId}`);
 
 export const ambilPdfJob = (id: string) => liveGet<ApiPdfJob>(`/pdf-jobs/${id}`);
+
+// ── Sampah & Backup (/api/trash) ──
+
+export type ApiTrashEntityType =
+  | 'apar_unit'
+  | 'hydrant_unit'
+  | 'p3k_box'
+  | 'apar_inspection'
+  | 'hydrant_inspection'
+  | 'p3k_inspection'
+  | 'patrol_finding'
+  | 'zone';
+
+export interface ApiItemSampah {
+  id: string;
+  entityType: ApiTrashEntityType;
+  entityId: string;
+  label: string;
+  deletedBy: string;
+  deletedAt: string;
+  expiresAt: string;
+}
+
+export const ambilSampah = () => liveGet<{ items: ApiItemSampah[] }>('/trash');
+
+export const pulihkanSampah = (id: string) =>
+  livePost<{ ok: boolean; entityType: ApiTrashEntityType; entityId: string }>(
+    `/trash/${id}/restore`,
+  );
+
+export const hapusPermanenSampah = (id: string) =>
+  liveDelete<{ ok: boolean }>(`/trash/${id}`);

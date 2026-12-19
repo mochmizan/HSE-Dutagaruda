@@ -12,6 +12,7 @@ import { usersApp } from "./routes/users.js";
 import { photosApp, uploadsApp } from "./routes/uploads.js";
 import { petaApp } from "./routes/peta.js";
 import { exportsApp, pdfJobsApp } from "./routes/exports.js";
+import { trashApp } from "./routes/trash.js";
 
 const ASAL_CORS = (process.env.CORS_ORIGIN ?? "")
   .split(",")
@@ -69,7 +70,8 @@ export const app = new Hono()
   .route("/api/photos", photosApp)
   .route("/api/project-maps", petaApp)
   .route("/api/export", exportsApp)
-  .route("/api/pdf-jobs", pdfJobsApp);
+  .route("/api/pdf-jobs", pdfJobsApp)
+  .route("/api/trash", trashApp);
 
 export type AppType = typeof app;
 
