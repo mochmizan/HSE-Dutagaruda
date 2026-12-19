@@ -78,6 +78,13 @@
       "when": 1793115000000,
       "tag": "0010_apar_refill_dan_rekomendasi",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793120000000,
+      "tag": "0011_orientasi_foto",
+      "breakpoints": true
     }
   ]
 }

@@ -27,6 +27,7 @@ export const HydrantInspectionModal: React.FC<HydrantInspectionModalProps> = ({
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
   onClose,
   onCompleteInspection,
   onBatalkanTerbit,
@@ -214,6 +215,7 @@ export const HydrantInspectionModal: React.FC<HydrantInspectionModalProps> = ({
         onUnggahFoto={onUnggahFoto}
         onHapusFoto={onHapusFoto}
         onUbahCaptionFoto={onUbahCaptionFoto}
+        onUbahOrientasiFoto={onUbahOrientasiFoto}
         onUbahStatus={ubahStatus}
         onUbahCatatan={ubahCatatan}
         onUbahOverallStatus={ubahOverallStatus}

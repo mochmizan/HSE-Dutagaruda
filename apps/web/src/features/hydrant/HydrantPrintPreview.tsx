@@ -11,7 +11,7 @@ import {
   type HydrantLaporanPrintPayload,
   type HydrantMonthlyPrintPayload,
 } from '@/lib/proceduralPrintTemplates';
-import { ambilFotoInspeksi, type ApiFoto } from '@/services/api/klien';
+import { ambilFotoInspeksi, type ApiFoto, type OrientasiFoto } from '@/services/api/klien';
 import { livePhotoUrl } from '@/services/api/liveClient';
 import {
   petakanUnitHidran,
@@ -50,10 +50,15 @@ function statusTeksHydrant(status?: string): string {
   return 'Belum Diperiksa';
 }
 
+interface FotoRef {
+  src: string;
+  orientation: OrientasiFoto;
+}
+
 interface BuktiHydrantSlot {
-  pemeriksaan?: string;
-  checklist?: string;
-  temuan: Array<{ id: string; src: string; caption: string }>;
+  pemeriksaan?: FotoRef;
+  checklist?: FotoRef;
+  temuan: Array<{ id: string; src: string; caption: string; orientation: OrientasiFoto }>;
 }
 
 function useBuktiHydrant(inspeksiIds: string[]): { peta: Record<string, BuktiHydrantSlot>; selesai: boolean } {
@@ -83,19 +88,28 @@ function useBuktiHydrant(inspeksiIds: string[]): { peta: Record<string, BuktiHyd
             const pemeriksaanFoto =
               bukti.find((f) => f.id !== checklistFoto?.id) ?? bukti[0];
 
+            const checklistTarget = checklistFoto ?? bukti[1];
+
             return [
               id,
               {
-                pemeriksaan: pemeriksaanFoto ? livePhotoUrl(pemeriksaanFoto.id) : undefined,
-                checklist: checklistFoto
-                  ? livePhotoUrl(checklistFoto.id)
-                  : bukti[1]
-                    ? livePhotoUrl(bukti[1].id)
-                    : undefined,
+                pemeriksaan: pemeriksaanFoto
+                  ? {
+                      src: livePhotoUrl(pemeriksaanFoto.id),
+                      orientation: pemeriksaanFoto.orientation ?? 'auto',
+                    }
+                  : undefined,
+                checklist: checklistTarget
+                  ? {
+                      src: livePhotoUrl(checklistTarget.id),
+                      orientation: checklistTarget.orientation ?? 'auto',
+                    }
+                  : undefined,
                 temuan: temuan.map((t) => ({
                   id: t.id,
                   src: livePhotoUrl(t.id),
                   caption: (t.caption ?? '').trim() || 'Catatan temuan tambahan',
+                  orientation: t.orientation ?? 'auto',
                 })),
               },
             ] as const;
@@ -242,8 +256,10 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
           no: idx + 1,
           zoneName: u.zoneName,
           kode: u.kode.replace(/^Hydrant\s*/i, ''),
-          pemeriksaanSrc: slot?.pemeriksaan ?? null,
-          checklistSrc: slot?.checklist ?? null,
+          pemeriksaanSrc: slot?.pemeriksaan?.src ?? null,
+          pemeriksaanOrientation: slot?.pemeriksaan?.orientation,
+          checklistSrc: slot?.checklist?.src ?? null,
+          checklistOrientation: slot?.checklist?.orientation,
           statusText: statusTeksHydrant(st),
           statusNotes: daftarCatatanStatusHidran(rawNotes),
         };
@@ -256,6 +272,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
           caption: t.caption,
           kode: u.kode,
           zoneName: u.zoneName,
+          orientation: t.orientation,
         }));
       }).map((item, idx) => ({ no: idx + 1, ...item })),
       signatures: {

@@ -3,7 +3,7 @@ import { Camera, Clock, Trash2 } from 'lucide-react';
 import { FileFotoButton } from '@/components/ui';
 import { TemuanPhotosSection, formatWaktuSekarang } from '@/features/inspeksi';
 import type { HydrantUnitItem } from '../../types/hse';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
 
 const SLOT = [
   { slot: 'Checklist', keterangan: 'Checklist Hydrant', hint: 'Foto checklist hydrant' },
@@ -24,6 +24,7 @@ interface HydrantInspectionPhotosProps {
   ) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
 }
 
 export const HydrantInspectionPhotos: React.FC<HydrantInspectionPhotosProps> = ({
@@ -35,6 +36,7 @@ export const HydrantInspectionPhotos: React.FC<HydrantInspectionPhotosProps> = (
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
 }) => {
   const [waktuUnggahTerakhir, setWaktuUnggahTerakhir] = useState<string>(() => formatWaktuSekarang());
 
@@ -150,6 +152,7 @@ export const HydrantInspectionPhotos: React.FC<HydrantInspectionPhotosProps> = (
         onUnggahTemuan={handleUploadTemuan}
         onHapusFoto={onHapusFoto}
         onUbahCaptionFoto={onUbahCaptionFoto}
+        onUbahOrientasiFoto={onUbahOrientasiFoto}
       />
     </div>
   );

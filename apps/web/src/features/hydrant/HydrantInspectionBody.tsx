@@ -5,7 +5,7 @@ import type {
   OverallStatus,
 } from '../../types/hse';
 import type { ApiInspeksiHidran } from '@/services/api/klien';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
 import type { KunciKomponenHidran, NilaiKomponenHidran } from './komponenHidran';
 import { HydrantInspectionPhotos } from './HydrantInspectionPhotos';
 import { HydrantComponentChecklist } from './HydrantComponentChecklist';
@@ -41,6 +41,7 @@ interface HydrantInspectionBodyProps {
   ) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
   onUbahStatus: (key: KunciKomponenHidran, value: HydrantComponentStatus) => void;
   onUbahCatatan: (key: KunciKomponenHidran, value: string) => void;
   onUbahOverallStatus: (value: OverallStatus) => void;
@@ -74,6 +75,7 @@ export const HydrantInspectionBody: React.FC<HydrantInspectionBodyProps> = ({
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
   onUbahStatus,
   onUbahCatatan,
   onUbahOverallStatus,
@@ -94,6 +96,7 @@ export const HydrantInspectionBody: React.FC<HydrantInspectionBodyProps> = ({
       onUnggahFoto={onUnggahFoto}
       onHapusFoto={onHapusFoto}
       onUbahCaptionFoto={onUbahCaptionFoto}
+      onUbahOrientasiFoto={onUbahOrientasiFoto}
     />
 
     <HydrantComponentChecklist

@@ -28,6 +28,7 @@ export const AparInspectionModal: React.FC<AparInspectionModalProps> = ({
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
   onClose,
   onCompleteInspection,
   onBatalkanTerbit,
@@ -214,6 +215,7 @@ export const AparInspectionModal: React.FC<AparInspectionModalProps> = ({
         onUnggahFoto={onUnggahFoto}
         onHapusFoto={onHapusFoto}
         onUbahCaptionFoto={onUbahCaptionFoto}
+        onUbahOrientasiFoto={onUbahOrientasiFoto}
         onUbahStatus={ubahStatus}
         onUbahCatatan={ubahCatatan}
         onUbahOverallStatus={ubahOverallStatus}

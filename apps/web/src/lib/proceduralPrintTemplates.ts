@@ -13,6 +13,9 @@
  */
 
 import type { PrintHeaderImageConfig } from './printHeaderConfig';
+import type { OrientasiFoto } from '@/services/api/klien';
+
+export type PrintPhotoOrientation = OrientasiFoto;
 import {
   LOGO_DUTAGARUDA_B64,
   LOGO_ITJ_B64,
@@ -268,6 +271,22 @@ table.hyd-mon-table td.status-standar-cell {
 .doc-photo-landscape {
   max-width: 110px;
   max-height: 90px;
+}
+.doc-photo-horizontal {
+  width: 112px;
+  height: 78px;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+.doc-photo-vertical {
+  width: 78px;
+  height: 108px;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
 }
 .kadaluwarsa-section {
   margin-top: 12px;
@@ -528,6 +547,24 @@ table.patrol-grid-table td {
   object-fit: contain;
   display: block;
 }
+.patrol-photo-box img.print-photo-horizontal,
+.print-photo-horizontal {
+  width: 240px;
+  height: 165px;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+.patrol-photo-box img.print-photo-vertical,
+.print-photo-vertical {
+  width: 150px;
+  height: 210px;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
 .patrol-caption {
   font-size: 11pt;
   font-weight: 400;
@@ -634,6 +671,22 @@ table.hyd-mon-table tbody tr {
   width: auto;
   height: auto;
   object-fit: contain;
+  display: block;
+  margin: 4px auto;
+}
+.hyd-mon-photo-horizontal {
+  width: 165px;
+  height: 115px;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 4px auto;
+}
+.hyd-mon-photo-vertical {
+  width: 140px;
+  height: 196px;
+  max-width: 100%;
+  object-fit: cover;
   display: block;
   margin: 4px auto;
 }
@@ -1112,6 +1165,40 @@ export interface PatrolFindingPrintItem {
   no?: number;
   src: string | null;
   caption: string;
+  orientation?: PrintPhotoOrientation;
+}
+
+function printPhotoOrientationClass(orientation?: PrintPhotoOrientation): string {
+  if (orientation === 'horizontal') return 'print-photo-horizontal';
+  if (orientation === 'vertical') return 'print-photo-vertical';
+  return '';
+}
+
+function aparCellPhotoClass(
+  orientation?: PrintPhotoOrientation,
+  defaultLandscape = false,
+): string {
+  if (orientation === 'horizontal') return 'doc-photo-horizontal';
+  if (orientation === 'vertical') return 'doc-photo-vertical';
+  return defaultLandscape ? 'doc-photo doc-photo-landscape' : 'doc-photo';
+}
+
+function hydrantCellPhotoClass(orientation?: PrintPhotoOrientation): string {
+  if (orientation === 'horizontal') return 'hyd-mon-photo-horizontal';
+  if (orientation === 'vertical') return 'hyd-mon-photo-vertical';
+  return 'hyd-mon-photo';
+}
+
+function renderTemuanImg(
+  src: string,
+  orientation: PrintPhotoOrientation | undefined,
+  maxHeightPx: number,
+): string {
+  const cls = printPhotoOrientationClass(orientation);
+  if (cls) {
+    return `<img class="${cls}" src="${escPrint(src)}" alt="Temuan" />`;
+  }
+  return `<img src="${escPrint(src)}" alt="Temuan" style="max-height:${maxHeightPx}px;max-width:100%;object-fit:contain;" />`;
 }
 
 export interface PatrolReportPrintPayload {
@@ -1166,7 +1253,7 @@ export function renderPatrolReportSheets(data: PatrolReportPrintPayload): string
                 left
                   ? `
                 <div class="patrol-photo-box">
-                  ${left.src ? `<img src="${escPrint(left.src)}" alt="Temuan ${escPrint(left.no ?? r + 1)}" />` : '<span>Tidak ada foto</span>'}
+                  ${left.src ? `<img${printPhotoOrientationClass(left.orientation) ? ` class="${printPhotoOrientationClass(left.orientation)}"` : ''} src="${escPrint(left.src)}" alt="Temuan ${escPrint(left.no ?? r + 1)}" />` : '<span>Tidak ada foto</span>'}
                 </div>
                 <p class="patrol-caption">${escPrint(left.caption)}</p>
               `
@@ -1178,7 +1265,7 @@ export function renderPatrolReportSheets(data: PatrolReportPrintPayload): string
                 right
                   ? `
                 <div class="patrol-photo-box">
-                  ${right.src ? `<img src="${escPrint(right.src)}" alt="Temuan ${escPrint(right.no ?? r + 2)}" />` : '<span>Tidak ada foto</span>'}
+                  ${right.src ? `<img${printPhotoOrientationClass(right.orientation) ? ` class="${printPhotoOrientationClass(right.orientation)}"` : ''} src="${escPrint(right.src)}" alt="Temuan ${escPrint(right.no ?? r + 2)}" />` : '<span>Tidak ada foto</span>'}
                 </div>
                 <p class="patrol-caption">${escPrint(right.caption)}</p>
               `
@@ -1244,9 +1331,13 @@ export interface AparMonthlyPrintRow {
   kode: string;
   expiredDate: string;
   kartuSrc?: string | null;
+  kartuOrientation?: PrintPhotoOrientation;
   beratSrc?: string | null;
+  beratOrientation?: PrintPhotoOrientation;
   pengecekanSrc?: string | null;
+  pengecekanOrientation?: PrintPhotoOrientation;
   pengecekanExtraSrc?: string | null;
+  pengecekanExtraOrientation?: PrintPhotoOrientation;
   statusText?: string;
   statusNotes?: string[];
 }
@@ -1279,7 +1370,14 @@ export interface AparMonthlyPrintPayload {
   };
   rows: AparMonthlyPrintRow[];
   expiryRows: AparMonthlyExpiryRow[];
-  temuan?: Array<{ no?: number; src: string | null; caption: string; kode?: string; zoneName?: string }>;
+  temuan?: Array<{
+    no?: number;
+    src: string | null;
+    caption: string;
+    kode?: string;
+    zoneName?: string;
+    orientation?: PrintPhotoOrientation;
+  }>;
 }
 
 export function renderAparMonthlySheets(docData: AparMonthlyPrintPayload): string {
@@ -1387,12 +1485,12 @@ export function renderAparMonthlySheets(docData: AparMonthlyPrintPayload): strin
         <td class="cell-zona">${escPrint(r.zoneName)}</td>
         <td class="cell-kode num">${escPrint(r.kode)}</td>
         <td class="cell-expired num">${escPrint(String(r.expiredDate || '').trim()).replace(/\s+/g, '<br/>')}</td>
-        <td>${r.kartuSrc ? `<div class="photo-cell-wrap"><img class="doc-photo" src="${escPrint(r.kartuSrc)}" alt="Kartu" /></div>` : ''}</td>
-        <td>${r.beratSrc ? `<div class="photo-cell-wrap"><img class="doc-photo doc-photo-landscape" src="${escPrint(r.beratSrc)}" alt="Berat CO2" /></div>` : ''}</td>
+        <td>${r.kartuSrc ? `<div class="photo-cell-wrap"><img class="${aparCellPhotoClass(r.kartuOrientation)}" src="${escPrint(r.kartuSrc)}" alt="Kartu" /></div>` : ''}</td>
+        <td>${r.beratSrc ? `<div class="photo-cell-wrap"><img class="${aparCellPhotoClass(r.beratOrientation, true)}" src="${escPrint(r.beratSrc)}" alt="Berat CO2" /></div>` : ''}</td>
         <td>${
           r.pengecekanSrc
-            ? `<div class="photo-cell-wrap"><img class="doc-photo" src="${escPrint(r.pengecekanSrc)}" alt="Pengecekan" />${
-                r.pengecekanExtraSrc ? `<img class="doc-photo" src="${escPrint(r.pengecekanExtraSrc)}" alt="Pengecekan 2" />` : ''
+            ? `<div class="photo-cell-wrap"><img class="${aparCellPhotoClass(r.pengecekanOrientation)}" src="${escPrint(r.pengecekanSrc)}" alt="Pengecekan" />${
+                r.pengecekanExtraSrc ? `<img class="${aparCellPhotoClass(r.pengecekanExtraOrientation)}" src="${escPrint(r.pengecekanExtraSrc)}" alt="Pengecekan 2" />` : ''
               }</div>`
             : ''
         }</td>
@@ -1449,8 +1547,8 @@ export function renderAparMonthlySheets(docData: AparMonthlyPrintPayload): strin
           if (!item) return '';
           const meta = [item.kode, item.zoneName].filter(Boolean).join(' · ');
           return `
-            <div style="height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
-              ${item.src ? `<img src="${escPrint(item.src)}" alt="Temuan" style="max-height:195px;max-width:100%;object-fit:contain;" />` : ''}
+            <div style="height:215px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
+              ${item.src ? renderTemuanImg(item.src, item.orientation, 195) : ''}
             </div>
             ${meta ? `<div class="temuan-unit-meta num">${escPrint(meta)}</div>` : ''}
             <div style="font-size:10pt;text-align:center;white-space:pre-line;">${escPrint(item.caption)}</div>
@@ -1662,7 +1760,9 @@ export interface HydrantMonthlyPrintRow {
   zoneName: string;
   kode: string;
   pemeriksaanSrc?: string | null;
+  pemeriksaanOrientation?: PrintPhotoOrientation;
   checklistSrc?: string | null;
+  checklistOrientation?: PrintPhotoOrientation;
   statusText: string;
   statusNotes?: string[];
 }
@@ -1675,7 +1775,14 @@ export interface HydrantMonthlyPrintPayload {
   period: string;
   inspectionDate: string;
   rows: HydrantMonthlyPrintRow[];
-  temuan: Array<{ no?: number; src: string | null; caption: string; kode?: string; zoneName?: string }>;
+  temuan: Array<{
+    no?: number;
+    src: string | null;
+    caption: string;
+    kode?: string;
+    zoneName?: string;
+    orientation?: PrintPhotoOrientation;
+  }>;
   signatures?: {
     petugasHeader?: string;
     petugasNama?: string;
@@ -1747,10 +1854,10 @@ export function renderHydrantMonthlySheets(data: HydrantMonthlyPrintPayload): st
         <td style="white-space:pre-line;">${escPrint(String(r.zoneName || '').replace(' ', '\n'))}</td>
         <td class="num">${escPrint(r.kode)}</td>
         <td style="text-align:center;vertical-align:middle;">
-          ${r.pemeriksaanSrc ? `<img class="hyd-mon-photo" src="${escPrint(r.pemeriksaanSrc)}" alt="Pemeriksaan" />` : ''}
+          ${r.pemeriksaanSrc ? `<img class="${hydrantCellPhotoClass(r.pemeriksaanOrientation)}" src="${escPrint(r.pemeriksaanSrc)}" alt="Pemeriksaan" />` : ''}
         </td>
         <td style="text-align:center;vertical-align:middle;">
-          ${r.checklistSrc ? `<img class="hyd-mon-photo" src="${escPrint(r.checklistSrc)}" alt="Checklist" />` : ''}
+          ${r.checklistSrc ? `<img class="${hydrantCellPhotoClass(r.checklistOrientation)}" src="${escPrint(r.checklistSrc)}" alt="Checklist" />` : ''}
         </td>
         <td class="status-standar-cell">
           <div class="status-main-label"><strong>${escPrint(r.statusText || '')}</strong></div>
@@ -1786,8 +1893,8 @@ export function renderHydrantMonthlySheets(data: HydrantMonthlyPrintPayload): st
         if (!item) return '';
         const meta = [item.kode, item.zoneName].filter(Boolean).join(' · ');
         return `
-          <div style="height:205px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
-            ${item.src ? `<img src="${escPrint(item.src)}" alt="Temuan" style="max-height:200px;max-width:100%;object-fit:contain;" />` : ''}
+          <div style="height:215px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
+            ${item.src ? renderTemuanImg(item.src, item.orientation, 200) : ''}
           </div>
           ${meta ? `<div class="temuan-unit-meta num">${escPrint(meta)}</div>` : ''}
           <div style="font-size:10pt;text-align:center;white-space:pre-line;">${escPrint(item.caption)}</div>

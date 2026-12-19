@@ -28,12 +28,13 @@ import {
   useUrutkanUnit,
   useUnggahFoto,
   useUbahCaptionFoto,
+  useUbahOrientasiFoto,
   useHapusFoto,
   useFotoInspeksi,
 } from '@/services/api/queries';
 import { useKonteksLokasi } from '@/features/konteksLokasi';
 import { susunUrutanBaru } from '@/lib/urutanUnit';
-import type { ApiInspeksiHidran } from '@/services/api/klien';
+import type { ApiInspeksiHidran, OrientasiFoto } from '@/services/api/klien';
 
 /** Aksen halaman Hydrant, satu tempat. */
 const AKSEN = '#2f80ed';
@@ -84,6 +85,7 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
 
   const unggahFoto = useUnggahFoto();
   const ubahCaptionFoto = useUbahCaptionFoto();
+  const ubahOrientasiFoto = useUbahOrientasiFoto();
   const hapusFoto = useHapusFoto();
   const [selectedMonth, setSelectedMonth] = useState<Date>(() => {
     const kini = new Date();
@@ -265,6 +267,11 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
     ubahCaptionFoto.mutate({ id: fotoId, caption, inspectionId: inspeksiAktif.id });
   };
 
+  const handleUbahOrientasiFoto = (fotoId: string, orientation: OrientasiFoto) => {
+    if (!inspeksiAktif) return;
+    ubahOrientasiFoto.mutate({ id: fotoId, orientation, inspectionId: inspeksiAktif.id });
+  };
+
   const handleHapusFoto = (fotoId: string) => {
     if (!inspeksiAktif) return;
     hapusFoto.mutate({ id: fotoId, inspectionId: inspeksiAktif.id });
@@ -434,6 +441,7 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
             onUnggahFoto={handleUnggahFoto}
             onHapusFoto={handleHapusFoto}
             onUbahCaptionFoto={handleUbahCaptionFoto}
+            onUbahOrientasiFoto={handleUbahOrientasiFoto}
             onClose={() => setActiveUnitId(null)}
             onCompleteInspection={handleCompleteInspection}
             onBatalkanTerbit={handleBatalkanTerbit}

@@ -100,6 +100,7 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
         no: idx + 1,
         src: f.photoUrl || null,
         caption: f.caption,
+        orientation: f.orientation,
       })),
       signatures: {
         dibuatHeader,

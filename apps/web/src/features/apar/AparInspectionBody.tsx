@@ -5,7 +5,7 @@ import type {
   OverallStatus,
 } from '../../types/hse';
 import type { ApiInspeksiApar } from '@/services/api/klien';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
 import type { KunciKomponenApar, NilaiKomponenApar } from './komponenApar';
 import { AparInspectionPhotos } from './AparInspectionPhotos';
 import { AparComponentChecklist } from './AparComponentChecklist';
@@ -43,6 +43,7 @@ interface AparInspectionBodyProps {
   ) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
   onUbahStatus: (key: KunciKomponenApar, value: AparComponentStatus) => void;
   onUbahCatatan: (key: KunciKomponenApar, value: string) => void;
   onUbahOverallStatus: (value: OverallStatus) => void;
@@ -78,6 +79,7 @@ export const AparInspectionBody: React.FC<AparInspectionBodyProps> = ({
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
   onUbahStatus,
   onUbahCatatan,
   onUbahOverallStatus,
@@ -100,6 +102,7 @@ export const AparInspectionBody: React.FC<AparInspectionBodyProps> = ({
       onUnggahFoto={onUnggahFoto}
       onHapusFoto={onHapusFoto}
       onUbahCaptionFoto={onUbahCaptionFoto}
+      onUbahOrientasiFoto={onUbahOrientasiFoto}
     />
 
     <AparComponentChecklist

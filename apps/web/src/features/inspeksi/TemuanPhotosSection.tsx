@@ -3,7 +3,23 @@ import { Camera, Check, ChevronLeft, ChevronRight, ImagePlus, Trash2 } from 'luc
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { FileFotoButton } from '@/components/ui';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
+
+const OPSI_ORIENTASI: ReadonlyArray<{ nilai: OrientasiFoto; label: string }> = [
+  { nilai: 'auto', label: 'Auto' },
+  { nilai: 'horizontal', label: 'Horizontal' },
+  { nilai: 'vertical', label: 'Vertikal' },
+];
+
+function kelasGambarOrientasi(orientation: OrientasiFoto): string {
+  if (orientation === 'horizontal') {
+    return 'w-[240px] h-[165px] max-w-full object-cover rounded-[3px] image-outline';
+  }
+  if (orientation === 'vertical') {
+    return 'w-[150px] h-[210px] max-w-full object-cover rounded-[3px] image-outline';
+  }
+  return 'max-h-[250px] w-auto object-contain rounded-[3px] image-outline';
+}
 
 export function formatWaktuSekarang(): string {
   return format(new Date(), "dd MMM yyyy · HH:mm:ss 'WIB'", { locale: idLocale });
@@ -17,6 +33,7 @@ interface TemuanPhotosSectionProps {
   onUnggahTemuan: (files: File[], caption: string, timestamp: string) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
 }
 
 export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
@@ -27,6 +44,7 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
   onUnggahTemuan,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
 }) => {
   const [temuanIndex, setTemuanIndex] = useState(0);
   const [editCaption, setEditCaption] = useState('');
@@ -91,7 +109,7 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
               <img
                 src={activeTemuan.url}
                 alt={activeTemuan.caption || altFallback}
-                className="max-h-[250px] w-auto object-contain rounded-[3px] image-outline"
+                className={kelasGambarOrientasi(activeTemuan.orientation ?? 'auto')}
               />
               {temuanFoto.length > 1 && (
                 <>
@@ -125,28 +143,55 @@ export const TemuanPhotosSection: React.FC<TemuanPhotosSectionProps> = ({
               )}
             </div>
 
-            <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--muted)] font-mono tabular-nums px-1">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-[var(--muted)] font-mono tabular-nums px-1">
               <span>
                 Foto Temuan {safeIndex + 1} / {temuanFoto.length}
               </span>
-              {temuanFoto.length > 1 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={handlePrevTemuan}
-                    className="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer"
+              <div className="flex items-center gap-1.5">
+                {!terbit && onUbahOrientasiFoto && (
+                  <div
+                    role="group"
+                    aria-label="Orientasi foto temuan"
+                    className="no-print inline-flex items-center rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] p-0.5 font-sans"
                   >
-                    &lt;
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextTemuan}
-                    className="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer"
-                  >
-                    &gt;
-                  </button>
-                </div>
-              )}
+                    {OPSI_ORIENTASI.map((opsi) => {
+                      const aktif = (activeTemuan.orientation ?? 'auto') === opsi.nilai;
+                      return (
+                        <button
+                          key={opsi.nilai}
+                          type="button"
+                          onClick={() => onUbahOrientasiFoto(activeTemuan.id, opsi.nilai)}
+                          className={`px-1.5 py-0.5 text-[10px] font-medium rounded-[3px] cursor-pointer transition-colors ${
+                            aktif
+                              ? 'bg-amber-500 text-white'
+                              : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+                          }`}
+                        >
+                          {opsi.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {temuanFoto.length > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={handlePrevTemuan}
+                      className="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer"
+                    >
+                      &lt;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextTemuan}
+                      className="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer"
+                    >
+                      &gt;
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

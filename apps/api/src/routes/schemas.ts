@@ -142,3 +142,6 @@ export const monthQuery = monthQuerySchema;
 export const settingsPatchSchema = z.object({
   value: z.string().min(1),
 });
+
+export const photoOrientationSchema = z.enum(["auto", "horizontal", "vertical"]);
+export type PhotoOrientation = z.infer<typeof photoOrientationSchema>;

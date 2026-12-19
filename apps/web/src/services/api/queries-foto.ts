@@ -14,6 +14,7 @@ export interface FotoTampil {
   caption: string;
   /** `true` = catatan hasil temuan (Section B); `false` = bukti inspeksi. */
   temuan: boolean;
+  orientation: k.OrientasiFoto;
 }
 
 export function useUnggahFoto() {
@@ -36,6 +37,16 @@ export function useUbahCaptionFoto() {
   return useMutation({
     mutationFn: (args: { id: string; caption: string; inspectionId?: string }) =>
       k.ubahCaptionFoto(args.id, args.caption),
+    onSuccess: (_res, args) => invalidateFoto(qc, args.inspectionId),
+    onError: (err) => window.alert(gagal(err)),
+  });
+}
+
+export function useUbahOrientasiFoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { id: string; orientation: k.OrientasiFoto; inspectionId?: string }) =>
+      k.ubahOrientasiFoto(args.id, args.orientation),
     onSuccess: (_res, args) => invalidateFoto(qc, args.inspectionId),
     onError: (err) => window.alert(gagal(err)),
   });
@@ -66,6 +77,7 @@ export function useFotoInspeksi(
         url: livePhotoUrl(f.id),
         caption: f.caption ?? '',
         temuan: f.temuan,
+        orientation: f.orientation ?? 'auto',
       }));
     },
   });

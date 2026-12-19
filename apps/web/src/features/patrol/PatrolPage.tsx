@@ -18,7 +18,7 @@ import { PatrolFeed } from './PatrolFeed';
 import { PatrolPrintHeader, PatrolPrintSignatures } from './PatrolPrintChrome';
 import { PatrolStats } from './PatrolStats';
 import type { DrafFotoPatroli } from './types';
-import type { ApiLaporanPatroli } from '@/services/api/klien';
+import type { ApiLaporanPatroli, OrientasiFoto } from '@/services/api/klien';
 
 export type PatrolVariant = 'keamanan' | 'kebersihan';
 
@@ -125,6 +125,10 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
     await ubahTemuan.mutateAsync({ findingId, description });
   };
 
+  const handleUbahOrientasi = async (findingId: string, orientation: OrientasiFoto) => {
+    await ubahTemuan.mutateAsync({ findingId, orientation });
+  };
+
   const handleKonfirmasiHapus = () => {
     if (!konfirmasiHapusId) return;
     const id = konfirmasiHapusId;
@@ -228,6 +232,7 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
             totalBulan={umpanBulan.length}
             onHapus={setKonfirmasiHapusId}
             onUbahCaption={handleUbahCaption}
+            onUbahOrientasi={handleUbahOrientasi}
           />
         </div>
       }

@@ -15,6 +15,7 @@ export interface TemuanPatroliTampil {
   caption: string;
   tanggal: string;
   locationNote: string;
+  orientation: k.OrientasiFoto;
 }
 
 export function petakanTemuanPatroli(
@@ -29,6 +30,7 @@ export function petakanTemuanPatroli(
       caption: f.description,
       tanggal: l.patrolDate,
       locationNote: f.locationNote ?? '',
+      orientation: f.orientation ?? 'auto',
     })),
   );
 }

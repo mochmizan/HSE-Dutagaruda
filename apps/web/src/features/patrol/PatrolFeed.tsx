@@ -3,7 +3,14 @@ import { Camera, Check, Pencil, X } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { EmptyState, PhotoCard } from '@/components/ui';
+import type { OrientasiFoto } from '@/services/api/klien';
 import type { TemuanPatroliTampil } from '@/services/api/pemetaan-umpan';
+
+const OPSI_ORIENTASI: ReadonlyArray<{ nilai: OrientasiFoto; label: string }> = [
+  { nilai: 'auto', label: 'Auto' },
+  { nilai: 'horizontal', label: 'Horizontal' },
+  { nilai: 'vertical', label: 'Vertikal' },
+];
 
 interface PatrolFeedProps {
   /** Temuan bulan terpilih yang lolos saringan, terbaru dulu (diurutkan laman). */
@@ -13,6 +20,7 @@ interface PatrolFeedProps {
   /** Laman membuka ConfirmModal; hapus nyata menunggu konfirmasi. */
   onHapus: (id: string) => void;
   onUbahCaption?: (id: string, caption: string) => Promise<void> | void;
+  onUbahOrientasi?: (id: string, orientation: OrientasiFoto) => Promise<void> | void;
 }
 
 function fmtTanggal(iso: string): string {
@@ -34,6 +42,7 @@ export const PatrolFeed: React.FC<PatrolFeedProps> = ({
   totalBulan,
   onHapus,
   onUbahCaption,
+  onUbahOrientasi,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftCaption, setDraftCaption] = useState('');
@@ -101,11 +110,36 @@ export const PatrolFeed: React.FC<PatrolFeedProps> = ({
               className="flex flex-col items-center"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-full flex items-center justify-between gap-2 px-1 pb-2 print:px-0">
+              <div className="w-full flex flex-wrap items-center justify-between gap-2 px-1 pb-2 print:px-0">
                 <span className="text-[11px] font-semibold text-[var(--muted)] tabular-nums print:text-black">
                   {fmtTanggal(temuan.tanggal)}
                 </span>
                 <div className="flex items-center gap-1.5">
+                  {onUbahOrientasi && (
+                    <div
+                      role="group"
+                      aria-label="Orientasi foto patroli"
+                      className="no-print inline-flex items-center rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] p-0.5"
+                    >
+                      {OPSI_ORIENTASI.map((opsi) => {
+                        const aktif = (temuan.orientation ?? 'auto') === opsi.nilai;
+                        return (
+                          <button
+                            key={opsi.nilai}
+                            type="button"
+                            onClick={() => void onUbahOrientasi(temuan.id, opsi.nilai)}
+                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded-[3px] cursor-pointer transition-colors ${
+                              aktif
+                                ? 'bg-[#2f80ed] text-white'
+                                : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+                            }`}
+                          >
+                            {opsi.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   {onUbahCaption && !sedangEdit && (
                     <button
                       type="button"
@@ -125,6 +159,7 @@ export const PatrolFeed: React.FC<PatrolFeedProps> = ({
               <PhotoCard
                 imageUrl={temuan.photoUrl}
                 caption={temuan.caption}
+                orientation={temuan.orientation}
                 captionSlot={
                   sedangEdit ? (
                     <div className="w-full space-y-2">

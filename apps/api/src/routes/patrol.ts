@@ -23,6 +23,8 @@ import {
   listQuerySchema,
   patrolFindingBodySchema,
   patrolReportBodySchema,
+  photoOrientationSchema,
+  type PhotoOrientation,
 } from "./schemas.js";
 
 const findingParamSchema = idParamSchema.extend({ fid: z.string().min(1) });
@@ -32,10 +34,19 @@ const findingPhotoFormSchema = z.object({
   locationNote: z.string().optional(),
 });
 
-const findingPatchSchema = z.object({
-  description: z.string().trim().min(1, "Uraian temuan wajib diisi."),
-  locationNote: z.string().nullable().optional(),
-});
+const findingPatchSchema = z
+  .object({
+    description: z.string().trim().min(1, "Uraian temuan wajib diisi.").optional(),
+    locationNote: z.string().nullable().optional(),
+    orientation: photoOrientationSchema.optional(),
+  })
+  .refine(
+    (data) =>
+      data.description !== undefined ||
+      data.locationNote !== undefined ||
+      data.orientation !== undefined,
+    { message: "Minimal satu kolom harus diisi." },
+  );
 
 export const patrolApp = new Hono()
   .use("*", requireSession)
@@ -284,11 +295,19 @@ export const patrolApp = new Hono()
       .where(and(eq(safetyPatrolFindings.id, fid), eq(safetyPatrolFindings.companyId, owned)))
       .limit(1);
     if (existing.length === 0) throw notFound("Temuan patroli");
-    const patch: { description: string; locationNote?: string | null } = {
-      description: body.description,
-    };
+    const patch: {
+      description?: string;
+      locationNote?: string | null;
+      orientation?: PhotoOrientation;
+    } = {};
+    if (body.description !== undefined) {
+      patch.description = body.description;
+    }
     if (body.locationNote !== undefined) {
       patch.locationNote = body.locationNote;
+    }
+    if (body.orientation !== undefined) {
+      patch.orientation = body.orientation;
     }
     const [row] = await db
       .update(safetyPatrolFindings)

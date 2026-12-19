@@ -348,6 +348,7 @@ export const safetyPatrolFindings = pgTable(
     bytes: integer("bytes"),
     sha256: text("sha256"),
     locationNote: text("location_note"),
+    orientation: text("orientation").notNull().default("auto"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -355,6 +356,10 @@ export const safetyPatrolFindings = pgTable(
   (t) => [
     index("safety_patrol_findings_company_id_idx").on(t.companyId),
     index("safety_patrol_findings_report_id_idx").on(t.reportId),
+    check(
+      "safety_patrol_findings_orientation_check",
+      sql`"orientation" IN ('auto', 'horizontal', 'vertical')`,
+    ),
   ],
 );
 
@@ -378,6 +383,7 @@ export const photos = pgTable(
      * tampil di kedua tempat.
      */
     temuan: boolean("temuan").default(false).notNull(),
+    orientation: text("orientation").notNull().default("auto"),
     hydrantInspectionId: text("hydrant_inspection_id").references(
       () => hydrantInspections.id,
     ),
@@ -393,6 +399,10 @@ export const photos = pgTable(
     check(
       "photos_single_owner_check",
       sql`num_nonnulls("hydrant_inspection_id", "apar_inspection_id") = 1`,
+    ),
+    check(
+      "photos_orientation_check",
+      sql`"orientation" IN ('auto', 'horizontal', 'vertical')`,
     ),
   ],
 );

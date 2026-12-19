@@ -48,10 +48,16 @@ export function useUnggahFotoTemuanPatroli() {
 export function useUbahTemuanPatroli() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (args: { findingId: string; description: string; locationNote?: string | null }) =>
+    mutationFn: (args: {
+      findingId: string;
+      description?: string;
+      locationNote?: string | null;
+      orientation?: k.OrientasiFoto;
+    }) =>
       k.ubahTemuanPatroli(args.findingId, {
-        description: args.description,
+        ...(args.description !== undefined ? { description: args.description } : {}),
         ...(args.locationNote !== undefined ? { locationNote: args.locationNote } : {}),
+        ...(args.orientation !== undefined ? { orientation: args.orientation } : {}),
       }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: kunci.laporanPatroli });

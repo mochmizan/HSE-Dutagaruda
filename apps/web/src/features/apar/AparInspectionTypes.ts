@@ -1,6 +1,6 @@
 import type { AparUnitItem, InspectionReport } from '../../types/hse';
 import type { ApiInspeksiApar } from '@/services/api/klien';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
 
 export interface AparInspectionModalProps {
   unit: AparUnitItem | null;
@@ -21,6 +21,7 @@ export interface AparInspectionModalProps {
   ) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
   onClose: () => void;
   onCompleteInspection: (newReport: InspectionReport) => void | Promise<void>;
   /** `Edit` pada rekam terbit = batalkan terbit rekam yang tampil (turun jadi

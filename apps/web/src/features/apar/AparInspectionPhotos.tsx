@@ -3,7 +3,7 @@ import { Camera, Clock, Trash2 } from 'lucide-react';
 import { FileFotoButton } from '@/components/ui';
 import { TemuanPhotosSection, formatWaktuSekarang } from '@/features/inspeksi';
 import type { AparUnitItem } from '../../types/hse';
-import type { FotoTampil } from '@/services/api/queries';
+import type { FotoTampil, OrientasiFoto } from '@/services/api/queries';
 
 interface AparInspectionPhotosProps {
   foto: FotoTampil[];
@@ -21,6 +21,7 @@ interface AparInspectionPhotosProps {
   ) => void;
   onHapusFoto: (fotoId: string) => void;
   onUbahCaptionFoto?: (fotoId: string, caption: string) => void;
+  onUbahOrientasiFoto?: (fotoId: string, orientation: OrientasiFoto) => void;
 }
 
 const SLOT = [
@@ -40,6 +41,7 @@ export const AparInspectionPhotos: React.FC<AparInspectionPhotosProps> = ({
   onUnggahFoto,
   onHapusFoto,
   onUbahCaptionFoto,
+  onUbahOrientasiFoto,
 }) => {
   const [waktuUnggahTerakhir, setWaktuUnggahTerakhir] = useState<string>(() => formatWaktuSekarang());
 
@@ -156,6 +158,7 @@ export const AparInspectionPhotos: React.FC<AparInspectionPhotosProps> = ({
         onUnggahTemuan={handleUploadTemuan}
         onHapusFoto={onHapusFoto}
         onUbahCaptionFoto={onUbahCaptionFoto}
+        onUbahOrientasiFoto={onUbahOrientasiFoto}
       />
     </div>
   );

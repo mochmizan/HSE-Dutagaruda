@@ -145,6 +145,8 @@ export interface ApiLaporanPatroli {
   findings?: ApiTemuanPatroli[];
 }
 
+export type OrientasiFoto = 'auto' | 'horizontal' | 'vertical';
+
 export interface ApiTemuanPatroli {
   id: string;
   companyId: string;
@@ -155,6 +157,7 @@ export interface ApiTemuanPatroli {
   bytes: number | null;
   sha256: string | null;
   locationNote: string | null;
+  orientation?: OrientasiFoto;
   createdAt: string;
 }
 
@@ -399,7 +402,7 @@ export const urlFotoTemuanPatroli = (fid: string) =>
 
 export const ubahTemuanPatroli = (
   findingId: string,
-  body: { description: string; locationNote?: string | null },
+  body: { description?: string; locationNote?: string | null; orientation?: OrientasiFoto },
 ) => livePatch<ApiTemuanPatroli>(`/safety-patrol-reports/findings/${findingId}`, body);
 
 export const hapusTemuanPatroli = (fid: string) =>
@@ -491,6 +494,7 @@ export interface ApiFoto {
   caption: string | null;
   /** `true` = foto catatan hasil temuan; `false` = bukti inspeksi. */
   temuan: boolean;
+  orientation?: OrientasiFoto;
   mime: string | null;
   bytes: number | null;
 }
@@ -513,7 +517,14 @@ export const unggahFoto = async (
 };
 
 export const ubahCaptionFoto = (id: string, caption: string) =>
-  livePatch<{ id: string; caption: string | null }>(`/photos/${id}`, { caption });
+  livePatch<{ id: string; caption: string | null; orientation: OrientasiFoto }>(`/photos/${id}`, {
+    caption,
+  });
+
+export const ubahOrientasiFoto = (id: string, orientation: OrientasiFoto) =>
+  livePatch<{ id: string; caption: string | null; orientation: OrientasiFoto }>(`/photos/${id}`, {
+    orientation,
+  });
 
 export const hapusFoto = (id: string) => liveDelete<{ ok: boolean }>(`/photos/${id}`);
 

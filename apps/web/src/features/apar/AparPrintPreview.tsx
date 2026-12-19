@@ -16,7 +16,7 @@ import {
 } from '@/lib/proceduralPrintTemplates';
 import { formatNoList } from './kartuApar';
 import { daftarCatatanStatusApar, uraiCatatanApar } from './catatanApar';
-import { ambilFotoInspeksi } from '@/services/api/klien';
+import { ambilFotoInspeksi, type OrientasiFoto } from '@/services/api/klien';
 import { livePhotoUrl } from '@/services/api/liveClient';
 import {
   petakanUnitApar,
@@ -48,11 +48,16 @@ function statusTeksApar(status?: string): string {
   return 'Belum Diperiksa';
 }
 
+interface FotoRef {
+  src: string;
+  orientation: OrientasiFoto;
+}
+
 interface FotoSlot {
-  kartu?: string;
-  berat?: string;
-  cek: string[];
-  temuan: Array<{ id: string; src: string; caption: string }>;
+  kartu?: FotoRef;
+  berat?: FotoRef;
+  cek: FotoRef[];
+  temuan: Array<{ id: string; src: string; caption: string; orientation: OrientasiFoto }>;
 }
 
 function useFotoSlotApar(inspeksiIds: string[]): { peta: Record<string, FotoSlot>; selesai: boolean } {
@@ -75,18 +80,24 @@ function useFotoSlotApar(inspeksiIds: string[]): { peta: Record<string, FotoSlot
             const slot: FotoSlot = { cek: [], temuan: [] };
             for (const f of res.items) {
               const url = livePhotoUrl(f.id);
+              const orientation: OrientasiFoto = f.orientation ?? 'auto';
               if (f.temuan) {
                 slot.temuan.push({
                   id: f.id,
                   src: url,
                   caption: (f.caption ?? '').trim(),
+                  orientation,
                 });
                 continue;
               }
               const caption = (f.caption ?? '').trim().toLowerCase();
-              if ((caption.includes('kartu') || caption.includes('checklist')) && !slot.kartu) slot.kartu = url;
-              else if ((caption.includes('berat') || caption.includes('co2')) && !slot.berat) slot.berat = url;
-              else slot.cek.push(url);
+              if ((caption.includes('kartu') || caption.includes('checklist')) && !slot.kartu) {
+                slot.kartu = { src: url, orientation };
+              } else if ((caption.includes('berat') || caption.includes('co2')) && !slot.berat) {
+                slot.berat = { src: url, orientation };
+              } else {
+                slot.cek.push({ src: url, orientation });
+              }
             }
             return [id, slot] as const;
           } catch {
@@ -246,10 +257,14 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
           zoneName: u.zoneName,
           kode: u.kode.replace(/^APAR\s*/i, '').padStart(2, '0'),
           expiredDate: tampil,
-          kartuSrc: slot?.kartu,
-          beratSrc: slot?.berat,
-          pengecekanSrc: slot?.cek[0],
-          pengecekanExtraSrc: slot?.cek[1],
+          kartuSrc: slot?.kartu?.src,
+          kartuOrientation: slot?.kartu?.orientation,
+          beratSrc: slot?.berat?.src,
+          beratOrientation: slot?.berat?.orientation,
+          pengecekanSrc: slot?.cek[0]?.src,
+          pengecekanOrientation: slot?.cek[0]?.orientation,
+          pengecekanExtraSrc: slot?.cek[1]?.src,
+          pengecekanExtraOrientation: slot?.cek[1]?.orientation,
           statusText: statusTeksApar(st),
           statusNotes: daftarCatatanStatusApar(rawNotes),
         };
@@ -313,6 +328,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
             caption: t.caption,
             kode: u.kode,
             zoneName: u.zoneName,
+            orientation: t.orientation,
           }));
         })
         .map((item, idx) => ({ no: idx + 1, ...item })),

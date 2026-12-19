@@ -6,7 +6,7 @@ import { companyId, requireSession } from "../auth/middleware.js";
 import { db } from "../db/client.js";
 import { aparInspections, hydrantInspections, photos } from "../db/schema.js";
 import { notFound, parseAndStoreImage } from "./helpers.js";
-import { idParamSchema } from "./schemas.js";
+import { idParamSchema, photoOrientationSchema, type PhotoOrientation } from "./schemas.js";
 import { deleteObject, presignedGet } from "../storage.js";
 
 const uploadFormSchema = z.object({
@@ -54,13 +54,22 @@ export const uploadsApp = new Hono()
       aparInspectionId: inspectionKind === "apar" ? inspectionId : null,
     })
     .returning();
-  return c.json({ id: row.id, key: row.s3Key, temuan: row.temuan }, 201);
+  return c.json({ id: row.id, key: row.s3Key, temuan: row.temuan, orientation: row.orientation }, 201);
 });
 
 const photoListQuerySchema = z.object({
   inspectionKind: z.enum(["hydrant", "apar"]),
   inspectionId: z.string().min(1),
 });
+
+const photoPatchSchema = z
+  .object({
+    caption: z.string().max(500).optional(),
+    orientation: photoOrientationSchema.optional(),
+  })
+  .refine((data) => data.caption !== undefined || data.orientation !== undefined, {
+    message: "Minimal satu kolom harus diisi.",
+  });
 
 export const photosApp = new Hono()
   .use("*", requireSession)
@@ -81,6 +90,7 @@ export const photosApp = new Hono()
       id: photos.id,
       caption: photos.caption,
       temuan: photos.temuan,
+      orientation: photos.orientation,
       createdAt: photos.createdAt,
     })
     .from(photos)
@@ -105,10 +115,10 @@ export const photosApp = new Hono()
   .patch(
     "/:id",
     zValidator("param", idParamSchema),
-    zValidator("json", z.object({ caption: z.string().max(500).optional() })),
+    zValidator("json", photoPatchSchema),
     async (c) => {
       const { id } = c.req.valid("param");
-      const { caption } = c.req.valid("json");
+      const { caption, orientation } = c.req.valid("json");
       const owned = companyId(c);
       const rows = await db
         .select({ id: photos.id })
@@ -116,11 +126,14 @@ export const photosApp = new Hono()
         .where(and(eq(photos.id, id), eq(photos.companyId, owned)))
         .limit(1);
       if (rows.length === 0) throw notFound("Foto");
+      const patch: { caption?: string | null; orientation?: PhotoOrientation } = {};
+      if (caption !== undefined) patch.caption = caption;
+      if (orientation !== undefined) patch.orientation = orientation;
       const [updated] = await db
         .update(photos)
-        .set({ caption: caption ?? null })
+        .set(patch)
         .where(and(eq(photos.id, id), eq(photos.companyId, owned)))
-        .returning({ id: photos.id, caption: photos.caption });
+        .returning({ id: photos.id, caption: photos.caption, orientation: photos.orientation });
       return c.json(updated);
     },
   )

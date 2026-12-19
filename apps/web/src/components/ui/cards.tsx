@@ -1,24 +1,35 @@
 import React from 'react';
 import { Camera, Trash2 } from 'lucide-react';
+import type { OrientasiFoto } from '@/services/api/klien';
 
 /** Shared photo card: 4/5 frame, caption, hover-delete, print-clean. */
 interface PhotoCardProps {
   imageUrl: string;
   caption: string;
+  orientation?: OrientasiFoto;
   captionSlot?: React.ReactNode;
   onDelete?: () => void;
   deleteTitle?: string;
 }
 
+function kelasBingkaiFoto(orientation: OrientasiFoto): string {
+  if (orientation === 'horizontal') return 'aspect-[16/11]';
+  if (orientation === 'vertical') return 'aspect-[5/7] max-w-[260px] mx-auto';
+  return 'aspect-[4/5]';
+}
+
 export const PhotoCard: React.FC<PhotoCardProps> = ({
   imageUrl,
   caption,
+  orientation = 'auto',
   captionSlot,
   onDelete,
   deleteTitle = 'Hapus foto',
 }) => (
   <div className="group relative flex flex-col justify-between w-full h-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-main)] p-4 hover:border-[var(--border-strong)] hover:shadow-md transition-all print:border-none print:p-0 print:bg-transparent print:break-inside-avoid print:shadow-none">
-    <div className="w-full aspect-[4/5] overflow-hidden rounded-[7px] bg-[var(--bg-sidebar)] border border-[var(--border)]/40 relative print:border-none print:rounded-none print:bg-transparent print:aspect-auto print:max-h-[290px] print:flex print:items-center print:justify-center">
+    <div
+      className={`w-full ${kelasBingkaiFoto(orientation)} overflow-hidden rounded-[7px] bg-[var(--bg-sidebar)] border border-[var(--border)]/40 relative print:border-none print:rounded-none print:bg-transparent print:aspect-auto print:max-w-none print:max-h-[290px] print:flex print:items-center print:justify-center`}
+    >
       {imageUrl ? (
         <img
           src={imageUrl}

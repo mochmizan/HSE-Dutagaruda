@@ -8,6 +8,7 @@ import { ApiError } from './client';
 import * as k from './klien';
 
 export type Period = string; // YYYY-MM
+export type { OrientasiFoto } from './klien';
 
 /** period API (YYYY-MM-DD) → kunci bulan YYYY-MM. */
 export const periodeBaris = (iso: string): Period => iso.slice(0, 7);

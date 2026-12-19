@@ -32,12 +32,13 @@ import {
   useUrutkanUnit,
   useUnggahFoto,
   useUbahCaptionFoto,
+  useUbahOrientasiFoto,
   useHapusFoto,
   useFotoInspeksi,
 } from '@/services/api/queries';
 import { useKonteksLokasi } from '@/features/konteksLokasi';
 import { susunUrutanBaru } from '@/lib/urutanUnit';
-import type { ApiInspeksiApar } from '@/services/api/klien';
+import type { ApiInspeksiApar, OrientasiFoto } from '@/services/api/klien';
 
 /** Aksen halaman APAR, satu tempat. */
 const AKSEN = '#f2994a';
@@ -88,6 +89,7 @@ export const AparPage: React.FC<AparPageProps> = ({
 
   const unggahFoto = useUnggahFoto();
   const ubahCaptionFoto = useUbahCaptionFoto();
+  const ubahOrientasiFoto = useUbahOrientasiFoto();
   const hapusFoto = useHapusFoto();
   const [selectedMonth, setSelectedMonth] = useState<Date>(() => {
     const kini = new Date();
@@ -295,6 +297,11 @@ export const AparPage: React.FC<AparPageProps> = ({
   const handleUbahCaptionFoto = (fotoId: string, caption: string) => {
     if (!inspeksiAktif) return;
     ubahCaptionFoto.mutate({ id: fotoId, caption, inspectionId: inspeksiAktif.id });
+  };
+
+  const handleUbahOrientasiFoto = (fotoId: string, orientation: OrientasiFoto) => {
+    if (!inspeksiAktif) return;
+    ubahOrientasiFoto.mutate({ id: fotoId, orientation, inspectionId: inspeksiAktif.id });
   };
 
   const handleHapusFoto = (fotoId: string) => {
@@ -556,6 +563,7 @@ export const AparPage: React.FC<AparPageProps> = ({
             onUnggahFoto={handleUnggahFoto}
             onHapusFoto={handleHapusFoto}
             onUbahCaptionFoto={handleUbahCaptionFoto}
+            onUbahOrientasiFoto={handleUbahOrientasiFoto}
             onClose={() => setActiveUnitId(null)}
             onCompleteInspection={handleCompleteInspection}
             onBatalkanTerbit={handleBatalkanTerbit}
