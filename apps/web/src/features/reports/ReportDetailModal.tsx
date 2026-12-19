@@ -10,6 +10,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { InspectionReport, CATEGORY_CONFIG } from '../../types/hse';
+import { useDismiss } from '@/components/ui';
 
 interface ReportDetailModalProps {
   report: InspectionReport | null;
@@ -47,6 +48,8 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   onClose,
   onEdit,
 }) => {
+  useDismiss(Boolean(report), onClose);
+
   if (!report) return null;
 
   const meta = CATEGORY_CONFIG[report.category];
@@ -61,6 +64,8 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
       />
 
       <div
+        role="dialog"
+        aria-modal="true"
         className="relative w-full max-w-xl bg-[var(--bg-modal)] text-[var(--primary)] border border-[var(--border)] rounded-[8px] shadow-[var(--shadow-popover)] overflow-hidden flex flex-col z-10 emil-modal select-none max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -97,7 +102,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
           <div className="grid grid-cols-2 gap-2 p-2.5 bg-[var(--bg-sidebar)]/40 rounded-[5px] border border-[var(--border)]">
             <div className="flex items-center gap-1.5 text-[var(--secondary)]">
               <Calendar size={13} />
-              <span className="text-[var(--primary)] font-mono">{dateFormatted}</span>
+              <span className="text-[var(--primary)] font-mono tabular-nums">{dateFormatted}</span>
             </div>
             <div className="flex items-center gap-1.5 text-[var(--secondary)]">
               <MapPin size={13} />
@@ -144,7 +149,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
                   Verifikasi 7 Komponen APAR
                 </h4>
-                <span className="text-[10px] text-[var(--muted)] font-mono">
+                <span className="text-[10px] text-[var(--muted)] font-mono tabular-nums">
                   {report.aparDetails.jenis} ({report.aparDetails.ukuran}) · Kadaluarsa: {report.aparDetails.expiredDate}
                 </span>
               </div>
@@ -158,7 +163,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                         <span className="text-[var(--secondary)]">
                           {APAR_LABELS[key] || key}
                         </span>
-                        <span className={isOk ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                        <span className={isOk ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'font-semibold text-red-600 dark:text-red-400'}>
                           {isOk ? 'STANDAR' : 'TIDAK STANDAR'}
                         </span>
                       </div>
@@ -180,13 +185,13 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
                   <span>Item Tidak Standar (Kurang):</span>
-                  <span className={`font-mono font-semibold tabular-nums ${report.p3kDetails.itemsUnderStandard > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                  <span className={`font-mono font-semibold tabular-nums ${report.p3kDetails.itemsUnderStandard > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {report.p3kDetails.itemsUnderStandard} item
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
                   <span>Perlu Pengisian Ulang (Restock):</span>
-                  <span className="font-semibold text-rose-600">
+                  <span className={`font-semibold ${report.p3kDetails.needsRestock ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {report.p3kDetails.needsRestock ? 'YA (Perlu Pengadaan)' : 'TIDAK (Standar)'}
                   </span>
                 </div>

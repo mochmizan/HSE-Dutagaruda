@@ -20,6 +20,8 @@ export const usersApp = new Hono()
   .post("/", zValidator("json", userBodySchema), async (c) => {
   const body = c.req.valid("json");
   const owned = companyId(c);
+  const org = await db.select({ id: organization.id }).from(organization).where(eq(organization.id, owned)).limit(1);
+  if (org.length === 0) throw new HTTPException(404, { message: "Perusahaan tidak ditemukan." });
   const existing = await db.select().from(user).where(eq(user.email, body.email)).limit(1);
   if (existing.length > 0) {
     throw new HTTPException(409, { message: "Surel tersebut sudah terdaftar." });
@@ -30,13 +32,26 @@ export const usersApp = new Hono()
   });
   const createdUser = (created as { user?: { id: string } }).user;
   if (!createdUser) throw new HTTPException(500, { message: "Pembuatan pengguna gagal." });
-  await db.insert(member).values({
-    id: newId(),
-    organizationId: owned,
-    userId: createdUser.id,
-    createdAt: new Date(),
-  });
-  const org = await db.select().from(organization).where(eq(organization.id, owned)).limit(1);
-  if (org.length === 0) throw new HTTPException(404, { message: "Perusahaan tidak ditemukan." });
+  try {
+    await db.transaction(async (tx) => {
+      const targetOrg = await tx
+        .select({ id: organization.id })
+        .from(organization)
+        .where(eq(organization.id, owned))
+        .limit(1);
+      if (targetOrg.length === 0) {
+        throw new HTTPException(404, { message: "Perusahaan tidak ditemukan." });
+      }
+      await tx.insert(member).values({
+        id: newId(),
+        organizationId: owned,
+        userId: createdUser.id,
+        createdAt: new Date(),
+      });
+    });
+  } catch (err) {
+    await db.delete(user).where(eq(user.id, createdUser.id)).catch(() => {});
+    throw err;
+  }
   return c.json({ id: createdUser.id, email: body.email, name: body.name }, 201);
 });

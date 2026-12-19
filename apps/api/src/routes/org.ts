@@ -29,31 +29,31 @@ export const companiesApp = new Hono()
 
   .get("/", zValidator("query", listQuerySchema), async (c) => {
   const { cursor, limit } = c.req.valid("query");
+  const owned = companyId(c);
   const page = await listPage({
     limit,
     fetch: (n) =>
       db
         .select()
         .from(companies)
-        .where(cursor ? gt(companies.id, cursor) : undefined)
+        .where(and(eq(companies.id, owned), cursor ? gt(companies.id, cursor) : undefined))
         .orderBy(asc(companies.id))
         .limit(n),
   });
   return c.json(page);
   })
 
-  .post("/", zValidator("json", companyBodySchema), async (c) => {
-  const body = c.req.valid("json");
-  const [row] = await db
-    .insert(companies)
-    .values({ id: newId(), name: body.name })
-    .returning();
-  return c.json(row, 201);
+  .post("/", zValidator("json", companyBodySchema), async () => {
+  throw new HTTPException(403, {
+    message: "Gunakan /api/projects untuk membuat proyek baru.",
+  });
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
-  const rows = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
+  const owned = companyId(c);
+  if (id !== owned) throw notFound("Perusahaan");
+  const rows = await db.select().from(companies).where(eq(companies.id, owned)).limit(1);
   if (rows.length === 0) throw notFound("Perusahaan");
   return c.json(rows[0]);
   })
@@ -64,25 +64,29 @@ export const companiesApp = new Hono()
   zValidator("json", companyBodySchema.partial()),
   async (c) => {
     const { id } = c.req.valid("param");
+    const owned = companyId(c);
+    if (id !== owned) throw notFound("Perusahaan");
     const body = c.req.valid("json");
-    const rows = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
+    const rows = await db.select().from(companies).where(eq(companies.id, owned)).limit(1);
     if (rows.length === 0) throw notFound("Perusahaan");
-    const [row] = await db.update(companies).set(body).where(eq(companies.id, id)).returning();
+    const [row] = await db.update(companies).set(body).where(eq(companies.id, owned)).returning();
     return c.json(row);
   },
   )
 
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
   const { id } = c.req.valid("param");
-  const rows = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
+  const owned = companyId(c);
+  if (id !== owned) throw notFound("Perusahaan");
+  const rows = await db.select().from(companies).where(eq(companies.id, owned)).limit(1);
   if (rows.length === 0) throw notFound("Perusahaan");
   const kids = await db
     .select({ id: sites.id })
     .from(sites)
-    .where(eq(sites.companyId, id))
+    .where(eq(sites.companyId, owned))
     .limit(1);
   if (kids.length > 0) throw blockedByChildren("Perusahaan");
-  await db.delete(companies).where(eq(companies.id, id));
+  await db.delete(companies).where(eq(companies.id, owned));
   return c.json({ ok: true });
 });
 
@@ -116,9 +120,12 @@ async function wajibAnggota(organizationId: string, userId: string): Promise<voi
   if (shots.length === 0) throw notFound("Proyek");
 }
 
-/** Catat proyek aktif pengguna. Upsert: satu baris per pengguna. */
-async function catatProyekAktif(userId: string, organizationId: string): Promise<void> {
-  await db
+async function catatProyekAktif(
+  userId: string,
+  organizationId: string,
+  executor: Pick<typeof db, "insert"> = db,
+): Promise<void> {
+  await executor
     .insert(projectPreferences)
     .values({ userId, projectId: organizationId })
     .onConflictDoUpdate({
@@ -167,21 +174,24 @@ export const projectsApp = new Hono()
     const body = c.req.valid("json");
     const nama = body.name.trim();
     const id = newId();
-    await db.insert(organization).values({
-      id,
-      name: nama,
-      slug: slugProyek(nama),
-      createdAt: new Date(),
+    const userId = pemintaId(c);
+    await db.transaction(async (tx) => {
+      await tx.insert(organization).values({
+        id,
+        name: nama,
+        slug: slugProyek(nama),
+        createdAt: new Date(),
+      });
+      await tx.insert(companies).values({ id, name: nama });
+      await tx.insert(member).values({
+        id: newId(),
+        organizationId: id,
+        userId,
+        role: "owner",
+        createdAt: new Date(),
+      });
+      await catatProyekAktif(userId, id, tx);
     });
-    await db.insert(companies).values({ id, name: nama });
-    await db.insert(member).values({
-      id: newId(),
-      organizationId: id,
-      userId: pemintaId(c),
-      role: "owner",
-      createdAt: new Date(),
-    });
-    await catatProyekAktif(pemintaId(c), id);
     return c.json({ id, name: nama }, 201);
   })
 
@@ -195,8 +205,10 @@ export const projectsApp = new Hono()
       const body = c.req.valid("json");
       if (body.name !== undefined) {
         const nama = body.name.trim();
-        await db.update(organization).set({ name: nama }).where(eq(organization.id, id));
-        await db.update(companies).set({ name: nama }).where(eq(companies.id, id));
+        await db.transaction(async (tx) => {
+          await tx.update(organization).set({ name: nama }).where(eq(organization.id, id));
+          await tx.update(companies).set({ name: nama }).where(eq(companies.id, id));
+        });
       }
       const rows = await db.select().from(companies).where(eq(companies.id, id)).limit(1);
       if (rows.length === 0) throw notFound("Proyek");
@@ -213,9 +225,11 @@ export const projectsApp = new Hono()
       .where(eq(sites.companyId, id))
       .limit(1);
     if (kids.length > 0) throw blockedByChildren("Proyek");
-    await db.delete(projectPreferences).where(eq(projectPreferences.projectId, id));
-    await db.delete(organization).where(eq(organization.id, id));
-    await db.delete(companies).where(eq(companies.id, id));
+    await db.transaction(async (tx) => {
+      await tx.delete(projectPreferences).where(eq(projectPreferences.projectId, id));
+      await tx.delete(organization).where(eq(organization.id, id));
+      await tx.delete(companies).where(eq(companies.id, id));
+    });
     return c.json({ ok: true });
   });
 

@@ -1,6 +1,6 @@
 import { zValidator } from "@hono/zod-validator";
 import { STANDARD_P3K_ITEMS, toPeriodKey } from "@viaannn/shared";
-import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { companyId, requireSession } from "../auth/middleware.js";
@@ -35,7 +35,7 @@ import {
   type PatrolReportData,
   type P3kYearlyData,
 } from "../pdf/templates.js";
-import { objectExists, presignedGet, putBytes } from "../storage.js";
+import { presignedGet, putBytes } from "../storage.js";
 import { newId, notFound } from "./helpers.js";
 
 const exportParamSchema = z.object({
@@ -43,17 +43,6 @@ const exportParamSchema = z.object({
   refId: z.string().min(1),
 });
 export type ExportCategory = z.infer<typeof exportParamSchema>["category"];
-
-async function presignedPhotoRows(s3Keys: { s3Key: string; caption: string | null }[]) {
-  // Presign paralel: satu PDF bisa memuat belasan foto, dan menandatanganinya
-  // berurutan menambah satu round trip Garage per foto ke waktu ekspor.
-  return Promise.all(
-    s3Keys.map(async (p) => ({
-      src: (await objectExists(p.s3Key)) ? await presignedGet(p.s3Key, 60, "internal") : null,
-      caption: p.caption ?? "Foto temuan",
-    })),
-  );
-}
 
 /** Cakupan satu bulan: semua rekam site+period yang ditambatkan refId. */
 async function hydrantScope(refId: string, owned: string) {
@@ -97,59 +86,36 @@ async function hydrantScope(refId: string, owned: string) {
 
 async function loadHydrantMonthly(refId: string, owned: string): Promise<HydrantMonthlyData> {
   const scope = await hydrantScope(refId, owned);
-  // Kertas checklist butuh foto per baris (kolom Dokumentasi Pemeriksaan /
-  // Checklist), bukan hanya Section B. Diambil sekaligus lalu dipilah per
-  // rekam; presign tetap paralel (satu round trip Garage per foto).
   const photoRows = scope.rows.length
     ? await db
         .select({
-          inspectionId: photos.hydrantInspectionId,
-          s3Key: photos.s3Key,
           caption: photos.caption,
-          temuan: photos.temuan,
         })
         .from(photos)
         .where(
           and(
             eq(photos.companyId, owned),
+            eq(photos.temuan, true),
             inArray(photos.hydrantInspectionId, scope.rows.map((r) => r.inspectionId)),
           ),
         )
         .orderBy(asc(photos.createdAt))
     : [];
-  const withSrc = await Promise.all(
-    photoRows.map(async (p) => ({
-      inspectionId: p.inspectionId as string,
-      caption: p.caption ?? "Foto temuan",
-      temuan: p.temuan,
-      src: (await objectExists(p.s3Key)) ? await presignedGet(p.s3Key, 60, "internal") : null,
-    })),
-  );
-  const perRow = new Map<string, typeof withSrc>();
-  for (const p of withSrc) {
-    const list = perRow.get(p.inspectionId) ?? [];
-    list.push(p);
-    perRow.set(p.inspectionId, list);
-  }
   return {
     siteName: scope.siteName,
     periodKey: scope.periodKey,
-    rows: scope.rows.map((r) => {
-      const semua = perRow.get(r.inspectionId) ?? [];
-      const bukti = semua.filter((p) => !p.temuan);
-      const temuan = semua.filter((p) => p.temuan);
-      return {
-        kode: r.kode,
-        zoneName: r.zoneName,
-        overallStatus: r.overallStatus,
-        createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
-        buktiSrc: bukti[0]?.src ?? null,
-        checklistSrc: temuan[0]?.src ?? bukti[1]?.src ?? null,
-      };
-    }),
-    // Section B tetap hanya foto temuan (`temuan = true`); bukti fisik punya
-    // tempatnya sendiri di kolom tabel, bukan di sini.
-    photos: withSrc.filter((p) => p.temuan),
+    rows: scope.rows.map((r) => ({
+      kode: r.kode,
+      zoneName: r.zoneName,
+      overallStatus: r.overallStatus,
+      createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+      buktiSrc: null,
+      checklistSrc: null,
+    })),
+    photos: photoRows.map((p) => ({
+      src: null,
+      caption: p.caption ?? "Foto temuan",
+    })),
   };
 }
 
@@ -266,8 +232,6 @@ async function loadAparCard(refId: string, owned: string): Promise<AparCardData>
   if (anchor.length === 0) throw notFound("Inspeksi APAR");
   const a = anchor[0];
   const year = toPeriodKey(a.period).slice(0, 4);
-  const yearStart = `${year}-01-01`;
-  const yearEnd = `${year}-12-31`;
   const rows = await db
     .select({
       period: aparInspections.period,
@@ -326,11 +290,19 @@ async function loadP3kYearly(refId: string, owned: string): Promise<P3kYearlyDat
   if (anchor.length === 0) throw notFound("Inspeksi P3K");
   const a = anchor[0];
   const year = toPeriodKey(a.period).slice(0, 4);
-  const yearInspections = await db
+  const nextYear = String(Number(year) + 1);
+  const inYear = await db
     .select({ id: p3kInspections.id, period: p3kInspections.period })
     .from(p3kInspections)
-    .where(and(eq(p3kInspections.companyId, owned), eq(p3kInspections.boxId, a.boxId)));
-  const inYear = yearInspections.filter((r) => toPeriodKey(r.period).startsWith(year));
+    .where(
+      and(
+        eq(p3kInspections.companyId, owned),
+        eq(p3kInspections.boxId, a.boxId),
+        gte(p3kInspections.period, `${year}-01-01`),
+        lt(p3kInspections.period, `${nextYear}-01-01`),
+      ),
+    );
+  const periodById = new Map(inYear.map((r) => [r.id, r.period]));
   const items = inYear.length
     ? await db
         .select({ inspectionId: p3kInspectionItems.inspectionId, itemName: p3kInspectionItems.itemName, standardQty: p3kInspectionItems.standardQty, status: p3kInspectionItems.status })
@@ -340,8 +312,10 @@ async function loadP3kYearly(refId: string, owned: string): Promise<P3kYearlyDat
   const perMonth = new Map<string, (string | null)[]>();
   const standardQty = new Map<string, number>();
   for (const it of items) {
+    const period = periodById.get(it.inspectionId);
+    if (!period) continue;
     const list = perMonth.get(it.itemName) ?? Array.from({ length: 12 }, () => null);
-    const monthIndex = Number(toPeriodKey(inYear.find((r) => r.id === it.inspectionId)!.period).slice(5, 7)) - 1;
+    const monthIndex = Number(toPeriodKey(period).slice(5, 7)) - 1;
     list[monthIndex] = it.status;
     perMonth.set(it.itemName, list);
     standardQty.set(it.itemName, it.standardQty);
@@ -369,11 +343,11 @@ async function loadPatrolReport(refId: string, owned: string): Promise<PatrolRep
     .limit(1);
   if (anchor.length === 0) throw notFound("Laporan patroli");
   const findings = await db
-    .select({ s3Key: safetyPatrolFindings.s3Key, description: safetyPatrolFindings.description })
+    .select({ description: safetyPatrolFindings.description })
     .from(safetyPatrolFindings)
     .where(eq(safetyPatrolFindings.reportId, refId))
     .orderBy(asc(safetyPatrolFindings.createdAt));
-  const photos = await presignedPhotoRows(findings.map((f) => ({ s3Key: f.s3Key, caption: f.description })));
+  const photos = findings.map((f) => ({ src: null, caption: f.description }));
   return { siteName: anchor[0].siteName, patrolDate: anchor[0].patrolDate, findings: photos };
 }
 

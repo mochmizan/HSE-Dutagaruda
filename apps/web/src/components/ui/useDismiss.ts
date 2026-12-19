@@ -26,7 +26,7 @@ export function useDismiss(
         e.preventDefault();
       }
     };
-    const fase = escKey === 'escape-only' ? true : false;
+    const fase = escKey === 'capture';
     window.addEventListener('keydown', onKey, fase);
     return () => window.removeEventListener('keydown', onKey, fase);
   }, [active, onClose, escKey]);

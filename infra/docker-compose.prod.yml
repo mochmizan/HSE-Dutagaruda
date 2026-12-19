@@ -16,28 +16,14 @@ services:
       retries: 10
 
   garage:
-    image: dxflrs/garage:v1.0.1
+    image: dxflrs/garage:v2.3.0
     container_name: viaannn-garage
     restart: unless-stopped
     volumes:
-      - ./garage.prod.toml:/etc/garage.toml:ro
+      - ./garage.toml:/etc/garage.toml:ro
       - garagedata:/var/lib/garage/data
       - garagemeta:/var/lib/garage/meta
-
-  garage-init:
-    image: alpine:3.20
-    container_name: viaannn-garage-init
-    depends_on:
-      - garage
-    environment:
-      GARAGE_ACCESS_KEY: ${GARAGE_ACCESS_KEY}
-      GARAGE_SECRET_KEY: ${GARAGE_SECRET_KEY}
-      GARAGE_BUCKET: ${GARAGE_BUCKET:-viaannn-media}
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./garage-init.sh:/garage-init.sh:ro
-    entrypoint: ["/bin/sh", "/garage-init.sh"]
-    restart: "no"
+    command: ["/garage", "server"]
 
   api:
     build:
@@ -48,8 +34,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      garage-init:
-        condition: service_completed_successfully
+      garage:
+        condition: service_started
     environment:
       NODE_ENV: production
       PORT: 3001
@@ -57,8 +43,8 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS}
-      GARAGE_ENDPOINT: http://garage:3900
-      GARAGE_REGION: ${GARAGE_REGION:-garage}
+      GARAGE_S3_ENDPOINT: http://garage:3900
+      GARAGE_S3_REGION: ${GARAGE_S3_REGION:-garage}
       GARAGE_ACCESS_KEY: ${GARAGE_ACCESS_KEY}
       GARAGE_SECRET_KEY: ${GARAGE_SECRET_KEY}
       GARAGE_BUCKET: ${GARAGE_BUCKET:-viaannn-media}

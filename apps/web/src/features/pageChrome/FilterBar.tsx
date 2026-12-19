@@ -2,13 +2,12 @@ import React from 'react';
 import { Search } from 'lucide-react';
 import { ViewToggle, type ViewMode } from '@/components/ui';
 
-export type FilterTab = 'ALL' | 'ON_PROGRESS' | 'COMPLETED';
+export type FilterTab = 'ALL' | 'COMPLETED';
 
 interface FilterBarProps {
   filterTab: FilterTab;
   onFilterTab: (tab: FilterTab) => void;
   total: number;
-  onProgress?: number;
   completed: number;
   zona: string[];
   zoneFilter: string;

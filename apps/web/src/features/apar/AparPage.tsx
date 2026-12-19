@@ -10,7 +10,7 @@ import { AparExpiryRecap } from './AparExpiryRecap';
 import { AparYearCard } from './AparYearCard';
 import { AparPrintHeader, AparPrintSignatures } from './AparPrintChrome';
 import { AparStats } from './AparStats';
-import { FilterBar } from '@/features/pageChrome';
+import { FilterBar, type FilterTab } from '@/features/pageChrome';
 import { EmptyUnits, InspectionPageShell, KONFIG_APAR } from '@/features/inspeksi';
 import {
   AddZoneAparModal,
@@ -76,13 +76,13 @@ export const AparPage: React.FC<AparPageProps> = ({
     return (inspeksiQuery.data ?? []).filter((i) => idUnit.has(i.unitId));
   }, [inspeksiQuery.data, unitSite]);
 
-  const [filterTab, setFilterTab] = useState<'ON_PROGRESS' | 'ALL' | 'COMPLETED'>('ALL');
+  const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
   const [zoneFilter, setZoneFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'TABLE' | 'CARDS'>('TABLE');
 
   // Modals state
-  const [activeInspectionUnit, setActiveInspectionUnit] = useState<AparUnitItem | null>(null);
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
   const [isAddZoneModalOpen, setIsAddZoneModalOpen] = useState(false);
 
   const unggahFoto = useUnggahFoto();
@@ -103,6 +103,23 @@ export const AparPage: React.FC<AparPageProps> = ({
   })();
   const period = format(selectedMonth, 'yyyy-MM');
 
+  const units = useMemo(
+    () =>
+      petakanUnitApar(
+        unitSite,
+        inspeksiSite,
+        lokasi.zonaIdKeNama,
+        period,
+      ),
+    [unitSite, inspeksiSite, lokasi.zonaIdKeNama, period],
+  );
+  const zones = lokasi.zonaNamaList;
+
+  const activeInspectionUnit = useMemo(
+    () => (activeUnitId ? units.find((u) => u.id === activeUnitId) ?? null : null),
+    [units, activeUnitId],
+  );
+
   const inspeksiAktif: ApiInspeksiApar | null = activeInspectionUnit
     ? inspeksiSite.find(
         (i) => i.unitId === activeInspectionUnit.id && i.period.startsWith(period),
@@ -116,13 +133,13 @@ export const AparPage: React.FC<AparPageProps> = ({
   const handleHapusBulan = () => {
     if (!inspeksiAktif) return;
     hapusInspeksi.mutate(inspeksiAktif.id);
-    setActiveInspectionUnit(null);
+    setActiveUnitId(null);
   };
 
   const handleHapusUnit = () => {
     if (!activeInspectionUnit) return;
     hapusUnit.mutate(activeInspectionUnit.id);
-    setActiveInspectionUnit(null);
+    setActiveUnitId(null);
   };
 
   useEffect(() => {
@@ -133,46 +150,13 @@ export const AparPage: React.FC<AparPageProps> = ({
     if (unit) {
       if (unit.siteId !== lokasi.siteId) lokasi.pilihLokasi(unit.siteId);
       setSelectedMonth(new Date(Number(insp.period.slice(0, 4)), Number(insp.period.slice(5, 7)) - 1, 1));
-      setActiveInspectionUnit({
-        id: unit.id,
-        kode: unit.kode,
-        siteId: unit.siteId,
-        zoneId: unit.zoneId,
-        zoneName: lokasi.zonaIdKeNama(unit.zoneId),
-        status: 'SELESAI',
-        period,
-        inspectorName: 'Pengawas K3',
-        jenis: unit.jenis === 'CO2' ? 'CO2' : 'POWDER',
-        ukuran: unit.ukuran ?? '',
-        tahunPembuatan: unit.tahun ?? 0,
-        expiredDate: unit.expiredDate,
-        componentsCheckedCount: 7,
-        componentsTotal: 7,
-        scheduledDate: 'Bulan Ini',
-      });
+      setActiveUnitId(unit.id);
       onSuntingSelesai?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suntingRefId, inspeksiQuery.data, unitQuery.data]);
 
-  const units = useMemo(
-    () =>
-      petakanUnitApar(
-        unitSite,
-        inspeksiSite,
-        lokasi.zonaIdKeNama,
-        period,
-      ),
-    [unitSite, inspeksiSite, lokasi.zonaIdKeNama, period],
-  );
-  const zones = lokasi.zonaNamaList;
-
-
-
   const totalUnits = units.length;
-  const onProgressUnits = units.filter(
-    (u) => u.status === 'SEDANG_BERJALAN' || u.status === 'BELUM_DIPERIKSA'
-  );
   const completedUnits = units.filter((u) => u.status === 'SELESAI');
 
   const maxUnitNumber = units.reduce((max, u) => {
@@ -181,7 +165,6 @@ export const AparPage: React.FC<AparPageProps> = ({
   }, 0);
 
   const filteredUnits = units.filter((unit) => {
-    if (filterTab === 'ON_PROGRESS' && unit.status === 'SELESAI') return false;
     if (filterTab === 'COMPLETED' && unit.status !== 'SELESAI') return false;
     if (zoneFilter !== 'ALL' && unit.zoneName !== zoneFilter) return false;
     if (searchQuery.trim()) {
@@ -309,7 +292,7 @@ export const AparPage: React.FC<AparPageProps> = ({
       });
     });
     if (filterTab === 'COMPLETED') {
-      setFilterTab('ON_PROGRESS');
+      setFilterTab('ALL');
     }
   };
 
@@ -391,7 +374,6 @@ export const AparPage: React.FC<AparPageProps> = ({
           filterTab={filterTab}
           onFilterTab={setFilterTab}
           total={totalUnits}
-          onProgress={onProgressUnits.length}
           completed={completedUnits.length}
           zona={zones}
           zoneFilter={zoneFilter}
@@ -448,9 +430,9 @@ export const AparPage: React.FC<AparPageProps> = ({
               onTambah={() => setIsAddZoneModalOpen(true)}
             />
           ) : viewMode === 'TABLE' ? (
-            <AparTable units={filteredUnits} onBuka={setActiveInspectionUnit} onPindah={handlePindah} />
+            <AparTable units={filteredUnits} onBuka={(u) => setActiveUnitId(u.id)} onPindah={handlePindah} />
           ) : (
-            <AparCards units={filteredUnits} onBuka={setActiveInspectionUnit} aksen="#2f80ed" />
+            <AparCards units={filteredUnits} onBuka={(u) => setActiveUnitId(u.id)} aksen="#2f80ed" />
           )}
         </div>
       }
@@ -499,7 +481,7 @@ export const AparPage: React.FC<AparPageProps> = ({
             onUnggahFoto={handleUnggahFoto}
             onHapusFoto={handleHapusFoto}
             onUbahCaptionFoto={handleUbahCaptionFoto}
-            onClose={() => setActiveInspectionUnit(null)}
+            onClose={() => setActiveUnitId(null)}
             onCompleteInspection={handleCompleteInspection}
             onBatalkanTerbit={handleBatalkanTerbit}
             onHapusBulan={handleHapusBulan}

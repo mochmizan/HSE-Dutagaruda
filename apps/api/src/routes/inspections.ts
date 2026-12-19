@@ -42,6 +42,12 @@ import {
 
 const itemParamSchema = idParamSchema.extend({ itemId: z.string().min(1) });
 
+function isUniqueViolation(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { code?: unknown; cause?: { code?: unknown } };
+  return e.code === "23505" || e.cause?.code === "23505";
+}
+
 const MEDAN_KOMPONEN_HIDRAN = [
   "boxHydrant",
   "fireHose",
@@ -129,26 +135,33 @@ export const hydrantInspectionsApp = new Hono()
     body.overallOverridden && body.overallStatus
       ? body.overallStatus
       : computeHydrantOverallStatus(body);
-  const [row] = await db
-    .insert(hydrantInspections)
-    .values({
-      id: newId(),
-      companyId: owned,
-      unitId: body.unitId,
-      period,
-      boxHydrant: body.boxHydrant,
-      fireHose: body.fireHose,
-      hoseCoupling: body.hoseCoupling,
-      hoseRack: body.hoseRack,
-      nozzle: body.nozzle,
-      valvePillar: body.valvePillar,
-      overallStatus,
-      overallOverridden: body.overallOverridden ?? false,
-      approvalStatus: body.approvalStatus ?? "DRAFT",
-      notes: body.notes ?? null,
-    })
-    .returning();
-  return c.json(row, 201);
+  try {
+    const [row] = await db
+      .insert(hydrantInspections)
+      .values({
+        id: newId(),
+        companyId: owned,
+        unitId: body.unitId,
+        period,
+        boxHydrant: body.boxHydrant,
+        fireHose: body.fireHose,
+        hoseCoupling: body.hoseCoupling,
+        hoseRack: body.hoseRack,
+        nozzle: body.nozzle,
+        valvePillar: body.valvePillar,
+        overallStatus,
+        overallOverridden: body.overallOverridden ?? false,
+        approvalStatus: body.approvalStatus ?? "DRAFT",
+        notes: body.notes ?? null,
+      })
+      .returning();
+    return c.json(row, 201);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return c.json({ error: "Inspeksi untuk periode ini sudah ada." }, 409);
+    }
+    throw err;
+  }
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
@@ -310,28 +323,35 @@ export const aparInspectionsApp = new Hono()
     body.overallOverridden && body.overallStatus
       ? body.overallStatus
       : computeAparOverallStatus(body);
-  const [row] = await db
-    .insert(aparInspections)
-    .values({
-      id: newId(),
-      companyId: owned,
-      unitId: body.unitId,
-      period,
-      safetyPin: body.safetyPin,
-      corong: body.corong,
-      segel: body.segel,
-      tekanan: body.tekanan,
-      tabung: body.tabung,
-      selang: body.selang,
-      katupTuas: body.katupTuas,
-      beratCo2Kg: body.beratCo2Kg ?? null,
-      overallStatus,
-      overallOverridden: body.overallOverridden ?? false,
-      approvalStatus: body.approvalStatus ?? "DRAFT",
-      notes: body.notes ?? null,
-    })
-    .returning();
-  return c.json(row, 201);
+  try {
+    const [row] = await db
+      .insert(aparInspections)
+      .values({
+        id: newId(),
+        companyId: owned,
+        unitId: body.unitId,
+        period,
+        safetyPin: body.safetyPin,
+        corong: body.corong,
+        segel: body.segel,
+        tekanan: body.tekanan,
+        tabung: body.tabung,
+        selang: body.selang,
+        katupTuas: body.katupTuas,
+        beratCo2Kg: body.beratCo2Kg ?? null,
+        overallStatus,
+        overallOverridden: body.overallOverridden ?? false,
+        approvalStatus: body.approvalStatus ?? "DRAFT",
+        notes: body.notes ?? null,
+      })
+      .returning();
+    return c.json(row, 201);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return c.json({ error: "Inspeksi untuk periode ini sudah ada." }, 409);
+    }
+    throw err;
+  }
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
@@ -506,36 +526,45 @@ export const p3kInspectionsApp = new Hono()
     .where(and(eq(p3kInspections.boxId, body.boxId), eq(p3kInspections.period, period)))
     .limit(1);
   if (dup.length > 0) throw duplicateMonth();
-  const [row] = await db
-    .insert(p3kInspections)
-    .values({
-      id: newId(),
-      companyId: owned,
-      boxId: body.boxId,
-      period,
-      notes: body.notes ?? null,
-      inspectionDate: body.inspectionDate ?? null,
-      paraf: body.paraf?.trim() ? body.paraf.trim() : null,
-    })
-    .returning();
   const boxType = detectP3kBoxType(box[0].name);
   const typedItems = getStandardP3kItemsForType(boxType);
-  await db.insert(p3kInspectionItems).values(
-    typedItems.map((item) => ({
-      id: newId(),
-      companyId: owned,
-      inspectionId: row.id,
-      itemName: item.name,
-      standardQty: item.standardQty,
-      actualQty: item.standardQty,
-      status: "STANDAR" as const,
-    })),
-  );
-  const items = await db
-    .select()
-    .from(p3kInspectionItems)
-    .where(eq(p3kInspectionItems.inspectionId, row.id));
-  return c.json({ ...row, items }, 201);
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(p3kInspections)
+        .values({
+          id: newId(),
+          companyId: owned,
+          boxId: body.boxId,
+          period,
+          notes: body.notes ?? null,
+          inspectionDate: body.inspectionDate ?? null,
+          paraf: body.paraf?.trim() ? body.paraf.trim() : null,
+        })
+        .returning();
+      const items = await tx
+        .insert(p3kInspectionItems)
+        .values(
+          typedItems.map((item) => ({
+            id: newId(),
+            companyId: owned,
+            inspectionId: row.id,
+            itemName: item.name,
+            standardQty: item.standardQty,
+            actualQty: item.standardQty,
+            status: "STANDAR" as const,
+          })),
+        )
+        .returning();
+      return { ...row, items };
+    });
+    return c.json(result, 201);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return c.json({ error: "Inspeksi untuk periode ini sudah ada." }, 409);
+    }
+    throw err;
+  }
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {

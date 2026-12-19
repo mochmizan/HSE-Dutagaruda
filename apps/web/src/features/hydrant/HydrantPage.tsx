@@ -5,9 +5,9 @@ import { HydrantUnitItem, InspectionReport } from '../../types/hse';
 import { HydrantInspectionModal } from './HydrantInspectionModal';
 import { HydrantTable } from './HydrantTable';
 import { HydrantCards } from './HydrantCards';
-import { HydrantPrintKertas, HydrantPrintSignatures } from './HydrantPrintChrome';
+import { HydrantPrintSignatures } from './HydrantPrintChrome';
 import { HydrantStats } from './HydrantStats';
-import { FilterBar } from '@/features/pageChrome';
+import { FilterBar, type FilterTab } from '@/features/pageChrome';
 import { UnduhPdfButton } from '@/components/ui';
 import { EmptyUnits, InspectionPageShell, KONFIG_HYDRANT } from '@/features/inspeksi';
 import {
@@ -15,7 +15,6 @@ import {
   HydrantCreationItem,
   type HydrantUpdatePayload,
 } from './AddZoneHydrantModal';
-import { HydrantFindingItem } from './types';
 import {
   petakanUnitHidran,
   useUnitHidran,
@@ -75,13 +74,13 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
     return (inspeksiQuery.data ?? []).filter((i) => idUnit.has(i.unitId));
   }, [inspeksiQuery.data, unitSite]);
 
-  const [filterTab, setFilterTab] = useState<'ON_PROGRESS' | 'ALL' | 'COMPLETED'>('ALL');
+  const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
   const [zoneFilter, setZoneFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'TABLE' | 'CARDS'>('TABLE');
 
   // Modals state
-  const [activeInspectionUnit, setActiveInspectionUnit] = useState<HydrantUnitItem | null>(null);
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
   const [isAddZoneModalOpen, setIsAddZoneModalOpen] = useState(false);
 
   const unggahFoto = useUnggahFoto();
@@ -101,6 +100,23 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
     return selectedMonth.getFullYear() === kini.getFullYear() && selectedMonth.getMonth() === kini.getMonth();
   })();
 
+  const units = useMemo(
+    () =>
+      petakanUnitHidran(
+        unitSite,
+        inspeksiSite,
+        lokasi.zonaIdKeNama,
+        period,
+      ),
+    [unitSite, inspeksiSite, lokasi.zonaIdKeNama, period],
+  );
+  const zones = lokasi.zonaNamaList;
+
+  const activeInspectionUnit = useMemo(
+    () => (activeUnitId ? units.find((u) => u.id === activeUnitId) ?? null : null),
+    [units, activeUnitId],
+  );
+
   const inspeksiAktif: ApiInspeksiHidran | null = activeInspectionUnit
     ? inspeksiSite.find(
         (i) => i.unitId === activeInspectionUnit.id && i.period.startsWith(period),
@@ -114,13 +130,13 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
   const handleHapusBulan = () => {
     if (!inspeksiAktif) return;
     hapusInspeksi.mutate(inspeksiAktif.id);
-    setActiveInspectionUnit(null);
+    setActiveUnitId(null);
   };
 
   const handleHapusUnit = () => {
     if (!activeInspectionUnit) return;
     hapusUnit.mutate(activeInspectionUnit.id);
-    setActiveInspectionUnit(null);
+    setActiveUnitId(null);
   };
 
   useEffect(() => {
@@ -131,55 +147,13 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
     if (unit) {
       if (unit.siteId !== lokasi.siteId) lokasi.pilihLokasi(unit.siteId);
       setSelectedMonth(new Date(Number(insp.period.slice(0, 4)), Number(insp.period.slice(5, 7)) - 1, 1));
-      setActiveInspectionUnit({
-        id: unit.id,
-        kode: unit.kode,
-        siteId: unit.siteId,
-        zoneId: unit.zoneId,
-        zoneName: lokasi.zonaIdKeNama(unit.zoneId),
-        status: 'SELESAI',
-        period,
-        inspectorName: 'Pengawas K3',
-        componentsCheckedCount: 6,
-        componentsTotal: 6,
-        scheduledDate: 'Bulan Ini',
-      });
+      setActiveUnitId(unit.id);
       onSuntingSelesai?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suntingRefId, inspeksiQuery.data, unitQuery.data]);
 
-  const units = useMemo(
-    () =>
-      petakanUnitHidran(
-        unitSite,
-        inspeksiSite,
-        lokasi.zonaIdKeNama,
-        period,
-      ),
-    [unitSite, inspeksiSite, lokasi.zonaIdKeNama, period],
-  );
-  const zones = lokasi.zonaNamaList;
-
-  const jangkarTemuan =
-    inspeksiSite.find((i) => i.period.startsWith(period))?.id ?? null;
-  const fotoTemuan = useFotoInspeksi(jangkarTemuan, 'hydrant');
-  const findings: HydrantFindingItem[] = useMemo(
-    () =>
-      (fotoTemuan.data ?? [])
-        .filter((f) => f.temuan)
-        .map((f) => ({
-          id: f.id,
-          imageUrl: f.url,
-          description: f.caption || 'Temuan dokumentasi',
-        })),
-    [fotoTemuan.data],
-  );
-
   const totalUnits = units.length;
-  const onProgressUnits = units.filter(
-    (u) => u.status === 'SEDANG_BERJALAN' || u.status === 'BELUM_DIPERIKSA'
-  );
   const completedUnits = units.filter((u) => u.status === 'SELESAI');
 
   const maxUnitNumber = units.reduce((max, u) => {
@@ -188,7 +162,6 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
   }, 0);
 
   const filteredUnits = units.filter((unit) => {
-    if (filterTab === 'ON_PROGRESS' && unit.status === 'SELESAI') return false;
     if (filterTab === 'COMPLETED' && unit.status !== 'SELESAI') return false;
     if (zoneFilter !== 'ALL' && unit.zoneName !== zoneFilter) return false;
     if (searchQuery.trim()) {
@@ -304,7 +277,7 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
       buatUnit.mutate({ siteId: lokasi.siteId, zoneName: item.zoneName, kode: item.kode });
     });
     if (filterTab === 'COMPLETED') {
-      setFilterTab('ON_PROGRESS');
+      setFilterTab('ALL');
     }
   };
 
@@ -361,17 +334,6 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
       jangkarEkspor={jangkarEkspor}
       namaBerkas={period}
       onCetak={handlePrint}
-      kepalaCetak={
-        <div className="hyd-print-area">
-          <HydrantPrintKertas
-            siteName={lokasi.siteName}
-            period={period}
-            units={units}
-            inspeksi={inspeksiSite}
-            findings={findings}
-          />
-        </div>
-      }
       statistik={
         <HydrantStats
           totalUnits={totalUnits}
@@ -384,7 +346,6 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
           filterTab={filterTab}
           onFilterTab={setFilterTab}
           total={totalUnits}
-          onProgress={onProgressUnits.length}
           completed={completedUnits.length}
           zona={zones}
           zoneFilter={zoneFilter}
@@ -439,9 +400,9 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
               onTambah={() => setIsAddZoneModalOpen(true)}
             />
           ) : viewMode === 'TABLE' ? (
-            <HydrantTable units={filteredUnits} onBuka={setActiveInspectionUnit} onPindah={handlePindah} />
+            <HydrantTable units={filteredUnits} onBuka={(u) => setActiveUnitId(u.id)} onPindah={handlePindah} />
           ) : (
-            <HydrantCards units={filteredUnits} onBuka={setActiveInspectionUnit} aksen={AKSEN} />
+            <HydrantCards units={filteredUnits} onBuka={(u) => setActiveUnitId(u.id)} aksen={AKSEN} />
           )}
         </div>
       }
@@ -471,7 +432,7 @@ export const HydrantPage: React.FC<HydrantPageProps> = ({
             onUnggahFoto={handleUnggahFoto}
             onHapusFoto={handleHapusFoto}
             onUbahCaptionFoto={handleUbahCaptionFoto}
-            onClose={() => setActiveInspectionUnit(null)}
+            onClose={() => setActiveUnitId(null)}
             onCompleteInspection={handleCompleteInspection}
             onBatalkanTerbit={handleBatalkanTerbit}
             onHapusBulan={handleHapusBulan}

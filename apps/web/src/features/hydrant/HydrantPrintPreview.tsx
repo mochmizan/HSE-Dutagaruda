@@ -36,9 +36,9 @@ function bulanBerjalan(): string {
 const BULAN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 function tanggalSingkat(iso?: string): string {
-  if (!iso) return '16-Sep-26';
+  if (!iso) return '';
   const m = iso.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return '16-Sep-26';
+  if (!m) return '';
   return `${Number(m[3])}-${BULAN_PENDEK[Number(m[2]) - 1] ?? ''}-${m[1].slice(2)}`;
 }
 
@@ -118,8 +118,9 @@ function useBuktiHydrant(inspeksiIds: string[]): { peta: Record<string, BuktiHyd
 
 function mapStatusAlat(st?: string): string {
   if (st === 'LAYAK') return 'STANDAR';
-  if (st === 'TIDAK_LAYAK' || st === 'HILANG') return 'DIBAWAH';
-  return 'STANDAR';
+  if (st === 'TIDAK_LAYAK') return 'DIBAWAH';
+  if (st === 'HILANG') return 'HILANG';
+  return '';
 }
 
 function splitCatatanHydrant(raw: string): { temuan: string; rekomendasi: string } {
@@ -194,7 +195,7 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
           .filter((n) => Number.isFinite(n)),
       ),
     ].sort((a, b) => a - b);
-    if (hari.length === 0) return `16 dan 18 ${monthLabel}`;
+    if (hari.length === 0) return monthLabel;
     if (hari.length === 1) return `${hari[0]} ${monthLabel}`;
     return `${hari.slice(0, -1).join(', ')} dan ${hari[hari.length - 1]} ${monthLabel}`;
   }, [inspeksiBulan, monthLabel]);
@@ -300,19 +301,19 @@ export const HydrantPrintPreview: React.FC<HydrantPrintPreviewProps> = ({
       siteName: resolvedSite,
       rows: units.map((u, idx) => {
         const insp = perUnit.get(u.id);
-        const rawNotes = insp?.notes ?? u.completedReport?.summaryNotes ?? u.draftDetails?.notes ?? '';
+        const rawNotes = insp?.notes ?? '';
         const { temuan, rekomendasi } = splitCatatanHydrant(rawNotes);
         return {
           no: idx + 1,
           kode: u.kode,
-          box: mapStatusAlat(insp?.boxHydrant ?? u.draftDetails?.boxHydrant),
-          hose: mapStatusAlat(insp?.fireHose ?? u.draftDetails?.fireHose),
-          coupling: mapStatusAlat(insp?.hoseCoupling ?? u.draftDetails?.hoseCoupling),
-          rack: mapStatusAlat(insp?.hoseRack ?? u.draftDetails?.hoseRack),
-          nozzle: mapStatusAlat(insp?.nozzle ?? u.draftDetails?.nozzle),
-          valve: mapStatusAlat(insp?.valvePillar ?? u.draftDetails?.valvePillar),
+          box: mapStatusAlat(insp?.boxHydrant),
+          hose: mapStatusAlat(insp?.fireHose),
+          coupling: mapStatusAlat(insp?.hoseCoupling),
+          rack: mapStatusAlat(insp?.hoseRack),
+          nozzle: mapStatusAlat(insp?.nozzle),
+          valve: mapStatusAlat(insp?.valvePillar),
           tanggal: tanggalSingkat(insp?.createdAt),
-          petugas: petugasNama.trim(),
+          petugas: insp ? petugasNama.trim() : '',
           temuan,
           rekomendasi,
         };

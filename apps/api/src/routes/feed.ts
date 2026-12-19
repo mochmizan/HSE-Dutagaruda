@@ -1,6 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { firstOfMonth, toPeriodKey } from "@viaannn/shared";
-import { and, asc, eq, lte } from "drizzle-orm";
+import { and, asc, eq, gte, lt, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db/client.js";
 import {
@@ -12,7 +11,7 @@ import {
   settings,
 } from "../db/schema.js";
 import { companyId, requireSession } from "../auth/middleware.js";
-import { notFound } from "./helpers.js";
+import { notFound, periodRange } from "./helpers.js";
 import { monthQuery, settingsPatchSchema } from "./schemas.js";
 import { z } from "zod";
 
@@ -26,23 +25,61 @@ export const feedApp = new Hono()
   .get("/", zValidator("query", monthQuery), async (c) => {
   const { month } = c.req.valid("query");
   const owned = companyId(c);
-  const periodStart = toPeriodKey(firstOfMonth(month));
+  const { from, to } = periodRange(month);
   const [hydrant, apar, p3k, patrol] = await Promise.all([
-    db.select().from(hydrantInspections).where(eq(hydrantInspections.companyId, owned)).orderBy(asc(hydrantInspections.period)),
-    db.select().from(aparInspections).where(eq(aparInspections.companyId, owned)).orderBy(asc(aparInspections.period)),
-    db.select().from(p3kInspections).where(eq(p3kInspections.companyId, owned)).orderBy(asc(p3kInspections.period)),
-    db.select().from(safetyPatrolReports).where(eq(safetyPatrolReports.companyId, owned)).orderBy(asc(safetyPatrolReports.patrolDate)),
+    db
+      .select()
+      .from(hydrantInspections)
+      .where(
+        and(
+          eq(hydrantInspections.companyId, owned),
+          gte(hydrantInspections.period, from),
+          lt(hydrantInspections.period, to),
+        ),
+      )
+      .orderBy(asc(hydrantInspections.period)),
+    db
+      .select()
+      .from(aparInspections)
+      .where(
+        and(
+          eq(aparInspections.companyId, owned),
+          gte(aparInspections.period, from),
+          lt(aparInspections.period, to),
+        ),
+      )
+      .orderBy(asc(aparInspections.period)),
+    db
+      .select()
+      .from(p3kInspections)
+      .where(
+        and(
+          eq(p3kInspections.companyId, owned),
+          gte(p3kInspections.period, from),
+          lt(p3kInspections.period, to),
+        ),
+      )
+      .orderBy(asc(p3kInspections.period)),
+    db
+      .select()
+      .from(safetyPatrolReports)
+      .where(
+        and(
+          eq(safetyPatrolReports.companyId, owned),
+          gte(safetyPatrolReports.patrolDate, from),
+          lt(safetyPatrolReports.patrolDate, to),
+        ),
+      )
+      .orderBy(asc(safetyPatrolReports.patrolDate)),
   ]);
-  const patrolFiltered = patrol
-    .filter((r) => toPeriodKey(r.patrolDate) === periodStart)
-    .map((r) => ({ ...r, category: "patroli" as const }));
+  const patrolMapped = patrol.map((r) => ({ ...r, category: "patroli" as const }));
   return c.json({
     month,
-    hydrant: hydrant.filter((r) => toPeriodKey(r.period) === periodStart).map((r) => ({ ...r, category: "hydrant" as const })),
-    apar: apar.filter((r) => toPeriodKey(r.period) === periodStart).map((r) => ({ ...r, category: "apar" as const })),
-    p3k: p3k.filter((r) => toPeriodKey(r.period) === periodStart).map((r) => ({ ...r, category: "p3k" as const })),
-    patrol: patrolFiltered,
-    patroli: patrolFiltered,
+    hydrant: hydrant.map((r) => ({ ...r, category: "hydrant" as const })),
+    apar: apar.map((r) => ({ ...r, category: "apar" as const })),
+    p3k: p3k.map((r) => ({ ...r, category: "p3k" as const })),
+    patrol: patrolMapped,
+    patroli: patrolMapped,
   });
 });
 
