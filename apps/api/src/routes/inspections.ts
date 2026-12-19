@@ -12,6 +12,7 @@ import { Hono } from "hono";
 import { db } from "../db/client.js";
 import {
   aparInspections,
+  aparPeriodRecommendations,
   aparUnits,
   hydrantInspections,
   hydrantUnits,
@@ -19,6 +20,7 @@ import {
   p3kInspectionItems,
   p3kInspections,
   photos,
+  sites,
 } from "../db/schema.js";
 import { companyId, requireSession } from "../auth/middleware.js";
 import {
@@ -32,6 +34,8 @@ import {
 } from "./helpers.js";
 import {
   aparInspectionBodySchema,
+  aparRecommendationBodySchema,
+  aparRecommendationQuerySchema,
   hydrantInspectionBodySchema,
   idParamSchema,
   inspectionQuerySchema,
@@ -65,6 +69,19 @@ const MEDAN_KOMPONEN_APAR = [
   "selang",
   "katupTuas",
 ] as const;
+
+function normalizeRecommendationPeriod(period: string): string {
+  return `${period.slice(0, 7)}-01`;
+}
+
+async function verifyOwnedSite(owned: string, siteId: string): Promise<void> {
+  const rows = await db
+    .select({ id: sites.id })
+    .from(sites)
+    .where(and(eq(sites.id, siteId), eq(sites.companyId, owned)))
+    .limit(1);
+  if (rows.length === 0) throw notFound("Lokasi");
+}
 
 export const hydrantInspectionsApp = new Hono()
   .use("*", requireSession)
@@ -346,6 +363,63 @@ export const aparInspectionsApp = new Hono()
     }
     throw err;
   }
+  })
+
+  .get("/rekomendasi", zValidator("query", aparRecommendationQuerySchema), async (c) => {
+  const { siteId, period } = c.req.valid("query");
+  const owned = companyId(c);
+  await verifyOwnedSite(owned, siteId);
+  const normalizedPeriod = normalizeRecommendationPeriod(period);
+  const rows = await db
+    .select()
+    .from(aparPeriodRecommendations)
+    .where(
+      and(
+        eq(aparPeriodRecommendations.companyId, owned),
+        eq(aparPeriodRecommendations.siteId, siteId),
+        eq(aparPeriodRecommendations.period, normalizedPeriod),
+      ),
+    )
+    .limit(1);
+  return c.json({
+    siteId,
+    period: normalizedPeriod,
+    content: rows[0]?.content ?? "",
+    updatedAt: rows[0]?.updatedAt ?? null,
+  });
+  })
+
+  .put("/rekomendasi", zValidator("json", aparRecommendationBodySchema), async (c) => {
+  const { siteId, period, content } = c.req.valid("json");
+  const owned = companyId(c);
+  await verifyOwnedSite(owned, siteId);
+  const normalizedPeriod = normalizeRecommendationPeriod(period);
+  const now = new Date();
+  const [row] = await db
+    .insert(aparPeriodRecommendations)
+    .values({
+      id: newId(),
+      companyId: owned,
+      siteId,
+      period: normalizedPeriod,
+      content,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [
+        aparPeriodRecommendations.companyId,
+        aparPeriodRecommendations.siteId,
+        aparPeriodRecommendations.period,
+      ],
+      set: { content, updatedAt: now },
+    })
+    .returning();
+  return c.json({
+    siteId: row.siteId,
+    period: row.period,
+    content: row.content,
+    updatedAt: row.updatedAt,
+  });
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {

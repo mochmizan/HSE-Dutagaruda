@@ -18,7 +18,12 @@ import { formatNoList } from './kartuApar';
 import { daftarCatatanStatusApar, uraiCatatanApar } from './catatanApar';
 import { ambilFotoInspeksi } from '@/services/api/klien';
 import { livePhotoUrl } from '@/services/api/liveClient';
-import { petakanUnitApar, useInspeksiApar, useUnitApar } from '@/services/api/queries';
+import {
+  petakanUnitApar,
+  useInspeksiApar,
+  useRekomendasiApar,
+  useUnitApar,
+} from '@/services/api/queries';
 import { useKonteksLokasi } from '@/features/konteksLokasi';
 
 export type ModeCetakApar = 'bulanan' | 'kartu';
@@ -149,6 +154,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
   const lokasi = useKonteksLokasi();
   const unitQuery = useUnitApar();
   const inspeksiQuery = useInspeksiApar();
+  const rekomendasiQuery = useRekomendasiApar(lokasi.siteId || undefined, period);
 
   const unitSite = useMemo(
     () => (unitQuery.data ?? []).filter((u) => u.siteId === lokasi.siteId),
@@ -221,6 +227,12 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
     return baris.join('\n');
   }, [units, inspeksiPerUnit]);
 
+  const rekomendasiCetak = useMemo(() => {
+    const siteLevel = (rekomendasiQuery.data?.content ?? '').trim();
+    if (siteLevel) return siteLevel;
+    return tindakanRekomendasi;
+  }, [rekomendasiQuery.data?.content, tindakanRekomendasi]);
+
   const rows: AparMonthlyPrintRow[] = useMemo(
     () =>
       units.map((u, idx) => {
@@ -278,7 +290,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
       siteName: resolvedSite,
       periodLabel: headerPeriode.trim() || `Periode : ${monthLabel}`,
       inspectionDate: headerTanggal.trim() || tanggalInspeksiDefault,
-      notes: tindakanRekomendasi,
+      notes: rekomendasiCetak,
       signers: {
         dibuatHeader,
         dibuatNama,
@@ -313,7 +325,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
       monthLabel,
       headerTanggal,
       tanggalInspeksiDefault,
-      tindakanRekomendasi,
+      rekomendasiCetak,
       dibuatHeader,
       dibuatNama,
       dibuatJabatan,
@@ -365,6 +377,7 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
     });
 
     const tRefill = pecahTanggalSlot(unitAktif.expiredDate);
+    const exactRefill = pecahTanggalSlot(unitAktif.tanggalRefill);
     const expYear = Number(unitAktif.expiredDate.slice(0, 4));
     const refillYear =
       unitAktif.tahunPembuatan && unitAktif.tahunPembuatan >= 2000
@@ -372,9 +385,11 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
         : Number.isFinite(expYear)
         ? expYear - 2
         : 2025;
-    const tLast: [string, string, string] = tRefill[0]
-      ? [tRefill[0], tRefill[1], String(refillYear).slice(2)]
-      : ['', '', ''];
+    const tLast: [string, string, string] = exactRefill[0]
+      ? exactRefill
+      : tRefill[0]
+        ? [tRefill[0], tRefill[1], String(refillYear).slice(2)]
+        : ['', '', ''];
 
     return {
       headerLogos,
@@ -398,7 +413,11 @@ export const AparPrintPreview: React.FC<AparPrintPreviewProps> = ({
     return renderAparMonthlySheets(docBulanan);
   }, [mode, docKartu, docBulanan]);
 
-  const memuat = unitQuery.isPending || inspeksiQuery.isPending || !fotoSelesai;
+  const memuat =
+    unitQuery.isPending ||
+    inspeksiQuery.isPending ||
+    (Boolean(lokasi.siteId) && rekomendasiQuery.isPending) ||
+    !fotoSelesai;
 
   useEffect(() => {
     if (!autoPrint || memuat) return;

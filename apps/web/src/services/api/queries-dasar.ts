@@ -20,6 +20,7 @@ export const kunci = {
   inspeksiHidran: ['inspeksi-hidran'] as const,
   unitApar: ['unit-apar'] as const,
   inspeksiApar: ['inspeksi-apar'] as const,
+  rekomendasiApar: (siteId: string, period: Period) => ['rekomendasi-apar', siteId, period] as const,
   kotakP3k: ['kotak-p3k'] as const,
   inspeksiP3k: ['inspeksi-p3k'] as const,
   laporanPatroli: ['laporan-patroli'] as const,

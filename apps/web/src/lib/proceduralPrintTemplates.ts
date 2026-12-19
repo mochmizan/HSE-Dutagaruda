@@ -1327,7 +1327,7 @@ export function renderAparMonthlySheets(docData: AparMonthlyPrintPayload): strin
   const s = docData.signers;
   const rekomendasiHtml =
     docData.notes && docData.notes.trim()
-      ? `<p class="catatan-label">Tindakan Rekomendasi :</p><div class="catatan-text">${escPrint(docData.notes.trim())}</div>`
+      ? `<div class="hyd-mon-section-heading" style="margin:8px 0 6px 0;">C. &nbsp;Tindakan Rekomendasi</div><div class="catatan-text" style="margin:0 0 12px 0;">${escPrint(docData.notes.trim())}</div>`
       : '';
   const aparSignTable = renderDynamicSignTable(
     [

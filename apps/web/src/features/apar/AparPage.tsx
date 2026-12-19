@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, Printer, ShieldCheck } from 'lucide-react';
+import { Check, Eye, Printer, Save, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { AparUnitItem, InspectionReport } from '../../types/hse';
@@ -20,6 +20,8 @@ import {
   petakanUnitApar,
   useUnitApar,
   useInspeksiApar,
+  useRekomendasiApar,
+  useSimpanRekomendasiApar,
   useSimpanInspeksiApar,
   useBatalkanTerbitApar,
   useHapusInspeksiApar,
@@ -101,6 +103,31 @@ export const AparPage: React.FC<AparPageProps> = ({
     return selectedMonth.getFullYear() === kini.getFullYear() && selectedMonth.getMonth() === kini.getMonth();
   })();
   const period = format(selectedMonth, 'yyyy-MM');
+
+  const rekomendasiQuery = useRekomendasiApar(lokasi.siteId || undefined, period);
+  const simpanRekomendasi = useSimpanRekomendasiApar();
+  const [rekomendasiDraft, setRekomendasiDraft] = useState('');
+  const [rekomendasiTersimpan, setRekomendasiTersimpan] = useState(false);
+  const rekomendasiServer = rekomendasiQuery.data?.content ?? '';
+
+  useEffect(() => {
+    setRekomendasiDraft(rekomendasiServer);
+    setRekomendasiTersimpan(false);
+  }, [lokasi.siteId, period, rekomendasiServer]);
+
+  const rekomendasiBerubah = rekomendasiDraft !== rekomendasiServer;
+
+  const handleSimpanRekomendasi = () => {
+    if (!lokasi.siteId) return;
+    simpanRekomendasi.mutate(
+      { siteId: lokasi.siteId, period, content: rekomendasiDraft },
+      {
+        onSuccess: () => {
+          setRekomendasiTersimpan(true);
+        },
+      },
+    );
+  };
 
   const units = useMemo(
     () =>
@@ -286,6 +313,7 @@ export const AparPage: React.FC<AparPageProps> = ({
           tahun: item.tahunPembuatan,
           jenis: item.jenis,
           ukuran: item.ukuran,
+          tanggalRefill: item.tanggalRefill,
           expiredDate: item.expiredDate,
         },
       });
@@ -314,6 +342,7 @@ export const AparPage: React.FC<AparPageProps> = ({
         jenis: data.jenis,
         ukuran: data.ukuran,
         tahun: data.tahunPembuatan,
+        tanggalRefill: data.tanggalRefill,
         expiredDate: data.expiredDate,
       },
     });
@@ -436,6 +465,50 @@ export const AparPage: React.FC<AparPageProps> = ({
           ) : (
             <AparCards units={filteredUnits} onBuka={(u) => setActiveUnitId(u.id)} aksen="#2f80ed" />
           )}
+
+          <div className="no-print rounded-[6px] border border-[var(--border)] bg-[var(--bg-main)] shadow-2xs overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-sidebar)]/60 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-bold text-[var(--primary)]">
+                  Tindakan Rekomendasi (Keseluruhan Temuan APAR)
+                </h3>
+                <p className="text-[11px] text-[var(--muted)] tabular-nums">
+                  Dicetak sebagai Bagian C pada Checklist Bulanan APAR ({monthLabel}) jika diisi.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                {rekomendasiTersimpan && !rekomendasiBerubah && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check size={13} strokeWidth={2.5} />
+                    <span>Tersimpan</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSimpanRekomendasi}
+                  disabled={!lokasi.siteId || simpanRekomendasi.isPending || !rekomendasiBerubah}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] bg-[#f2994a] hover:bg-[#e0893b] disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-2xs cursor-pointer pressable"
+                >
+                  <Save size={13} />
+                  <span>{simpanRekomendasi.isPending ? 'Menyimpan…' : 'Simpan Rekomendasi'}</span>
+                </button>
+              </div>
+            </div>
+            <div className="p-3.5">
+              <textarea
+                rows={3}
+                value={rekomendasiDraft}
+                onChange={(e) => {
+                  setRekomendasiDraft(e.target.value);
+                  if (rekomendasiTersimpan) setRekomendasiTersimpan(false);
+                }}
+                disabled={!lokasi.siteId || rekomendasiQuery.isPending}
+                placeholder="Tulis ringkasan tindakan rekomendasi untuk keseluruhan temuan APAR pada lokasi dan periode ini (opsional)..."
+                aria-label="Tindakan Rekomendasi Keseluruhan Temuan APAR"
+                className="w-full text-xs leading-relaxed px-3 py-2 rounded-[4px] border border-[var(--border)] bg-[var(--bg-sidebar)]/40 text-[var(--primary)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[#f2994a] resize-y"
+              />
+            </div>
+          </div>
         </div>
       }
       tambahan={

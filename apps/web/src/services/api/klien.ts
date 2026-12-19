@@ -53,6 +53,7 @@ export interface ApiAparUnit {
   tahun: number | null;
   jenis: ApiAparJenis | null;
   ukuran: string | null;
+  tanggalRefill?: string | null;
   expiredDate: string;
   sortOrder: number;
   createdAt: string;
@@ -318,6 +319,24 @@ export const ubahInspeksiApar = (
 
 export const hapusInspeksiApar = (id: string) => liveDelete(`/apar-inspections/${id}?force=1`);
 
+export interface ApiRekomendasiApar {
+  siteId: string;
+  period: string;
+  content: string;
+  updatedAt: string | null;
+}
+
+export const ambilRekomendasiApar = (siteId: string, period: string) =>
+  liveGet<ApiRekomendasiApar>(
+    `/apar-inspections/rekomendasi?siteId=${encodeURIComponent(siteId)}&period=${encodeURIComponent(period)}`,
+  );
+
+export const simpanRekomendasiApar = (body: {
+  siteId: string;
+  period: string;
+  content: string;
+}) => livePut<ApiRekomendasiApar>('/apar-inspections/rekomendasi', body);
+
 export const buatInspeksiP3k = (body: {
   boxId: string;
   month: string;
@@ -402,6 +421,7 @@ export interface MasukanUnitApar {
   tahun?: number;
   jenis?: ApiAparJenis;
   ukuran?: string;
+  tanggalRefill?: string | null;
   expiredDate: string;
 }
 

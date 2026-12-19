@@ -84,6 +84,14 @@ export function useInspeksiApar(cakupan: k.CakupanDaftar = {}) {
   });
 }
 
+export function useRekomendasiApar(siteId: string | undefined, period: Period) {
+  return useQuery({
+    queryKey: kunci.rekomendasiApar(siteId ?? '', period),
+    queryFn: () => k.ambilRekomendasiApar(siteId as string, period),
+    enabled: Boolean(siteId && period),
+  });
+}
+
 export function useKotakP3k(cakupan: k.CakupanDaftar = {}) {
   return useQuery({
     queryKey: [...kunci.kotakP3k, cakupan.siteId ?? null, cakupan.period ?? null],

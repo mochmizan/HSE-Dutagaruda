@@ -130,6 +130,7 @@ export const aparUnits = pgTable(
     tahun: integer("tahun"),
     jenis: aparJenisEnum("jenis"),
     ukuran: text("ukuran"),
+    tanggalRefill: date("tanggal_refill"),
     expiredDate: date("expired_date").notNull(),
     /** Urutan tampil yang diatur pengguna; 0..n-1 per lokasi. */
     sortOrder: integer("sort_order").notNull().default(0),
@@ -230,6 +231,32 @@ export const aparInspections = pgTable(
     index("apar_inspections_company_id_idx").on(t.companyId),
     index("apar_inspections_company_period_idx").on(t.companyId, t.period),
     unique("apar_inspections_unit_period_unique").on(t.unitId, t.period),
+  ],
+);
+
+export const aparPeriodRecommendations = pgTable(
+  "apar_period_recommendations",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id),
+    period: date("period").notNull(),
+    content: text("content").default("").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("apar_period_recommendations_company_id_idx").on(t.companyId),
+    unique("apar_period_recommendations_company_site_period_unique").on(
+      t.companyId,
+      t.siteId,
+      t.period,
+    ),
   ],
 );
 

@@ -30,6 +30,7 @@ export interface AparUpdatePayload {
   jenis: 'POWDER' | 'CO2';
   ukuran: string;
   tahunPembuatan: number;
+  tanggalRefill?: string;
   expiredDate: string;
 }
 
@@ -226,6 +227,7 @@ export const AddZoneAparModal: React.FC<AddZoneAparModalProps> = ({
           jenis,
           ukuran: ukuran.trim(),
           tahunPembuatan,
+          tanggalRefill,
           expiredDate,
         });
       } else {

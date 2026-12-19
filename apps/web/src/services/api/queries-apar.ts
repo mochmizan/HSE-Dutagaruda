@@ -8,6 +8,7 @@ import {
   hapusUnitBesertaInspeksi,
   idZonaAtauBuat,
   kunci,
+  type Period,
 } from './queries-dasar';
 
 // ── Mutasi APAR ──
@@ -124,6 +125,26 @@ export function useUbahUnitApar() {
       void qc.invalidateQueries({ queryKey: kunci.unitApar });
       void qc.invalidateQueries({ queryKey: kunci.zona });
       void qc.invalidateQueries({ queryKey: ['umpan'] });
+    },
+    onError: (err) => window.alert(gagal(err)),
+  });
+}
+
+export function useSimpanRekomendasiApar() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { siteId: string; period: Period; content: string }) =>
+      k.simpanRekomendasiApar(args),
+    onSuccess: (row, args) => {
+      qc.setQueryData<k.ApiRekomendasiApar>(
+        kunci.rekomendasiApar(args.siteId, args.period),
+        row,
+      );
+    },
+    onSettled: (_data, _err, args) => {
+      void qc.invalidateQueries({
+        queryKey: kunci.rekomendasiApar(args.siteId, args.period),
+      });
     },
     onError: (err) => window.alert(gagal(err)),
   });

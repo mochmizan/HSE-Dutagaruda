@@ -49,6 +49,11 @@ export const aparUnitBodySchema = z.object({
   tahun: z.number().int().min(1900).max(2100).optional(),
   jenis: z.enum(["POWDER", "CO2", "FOAM", "OTHER"]).optional(),
   ukuran: z.string().optional(),
+  tanggalRefill: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal refill harus format YYYY-MM-DD.")
+    .nullable()
+    .optional(),
   expiredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal kedaluwarsa harus format YYYY-MM-DD."),
 });
 
@@ -74,6 +79,24 @@ export const aparInspectionBodySchema = aparComponentsSchema.extend({
   overallOverridden: z.boolean().optional(),
   approvalStatus: z.enum(["DRAFT", "DIAJUKAN", "DIKETAHUI", "DISETUJUI"]).optional(),
   notes: z.string().optional(),
+});
+
+const aparRecommendationPeriodSchema = z
+  .string()
+  .regex(
+    /^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/,
+    "Periode harus format YYYY-MM atau YYYY-MM-DD.",
+  );
+
+export const aparRecommendationQuerySchema = z.object({
+  siteId: z.string().min(1, "Lokasi wajib diisi."),
+  period: aparRecommendationPeriodSchema,
+});
+
+export const aparRecommendationBodySchema = z.object({
+  siteId: z.string().min(1, "Lokasi wajib diisi."),
+  period: aparRecommendationPeriodSchema,
+  content: z.string(),
 });
 
 export const p3kInspectionBodySchema = z.object({
