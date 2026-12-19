@@ -7,15 +7,29 @@ import { formatIndonesianDate } from '@/lib/dates';
 import { PENANDATANGAN_DEFAULT } from '@/lib/penandatanganDefault';
 import {
   PROCEDURAL_PRINT_CSS,
+  renderPatrolChecklistSheet,
   renderPatrolReportSheets,
+  type PatrolChecklistPrintPayload,
   type PatrolReportPrintPayload,
 } from '@/lib/proceduralPrintTemplates';
 import { useKonteksLokasi } from '@/features/konteksLokasi';
-import { petakanTemuanPatroli, useLaporanPatroli } from '@/services/api/queries';
+import {
+  petakanTemuanPatroli,
+  useChecklistPatroli,
+  useLaporanPatroli,
+} from '@/services/api/queries';
+import {
+  PATROL_CHECKLIST_DOC_NO,
+  PATROL_CHECKLIST_QUESTIONS,
+  mergeChecklistItems,
+} from './patrolChecklistItems';
+
+type PatrolPrintMode = 'foto' | 'checklist';
 
 interface PatrolPrintPreviewProps {
   variant?: 'keamanan' | 'kebersihan';
   bulan?: string;
+  modeAwal?: PatrolPrintMode;
   autoPrint?: boolean;
   onKembali: () => void;
 }
@@ -27,6 +41,7 @@ function bulanBerjalan(): string {
 export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
   variant = 'keamanan',
   bulan,
+  modeAwal = 'foto',
   autoPrint,
   onKembali,
 }) => {
@@ -37,15 +52,20 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
   const period = /^\d{4}-\d{2}$/.test(bulan ?? '') ? (bulan as string) : bulanBerjalan();
   const lokasi = useKonteksLokasi();
   const laporanQuery = useLaporanPatroli();
+  const checklistQuery = useChecklistPatroli(lokasi.siteId, variant, period);
 
+  const [mode, setMode] = useState<PatrolPrintMode>(modeAwal);
   const { config: headerLogos, setConfig: setHeaderLogos } = usePrintHeaderImages();
 
-  // Customizable Header
   const [judulDokumen, setJudulDokumen] = useState(defaultTitle);
   const [headerLokasi, setHeaderLokasi] = useState('');
   const [headerTanggal, setHeaderTanggal] = useState('');
 
-  // Handsign / Penandatangan (kosongkan jika tidak ingin dicetak)
+  const [docNo, setDocNo] = useState(PATROL_CHECKLIST_DOC_NO);
+  const [effectiveDate, setEffectiveDate] = useState('');
+  const [revision, setRevision] = useState('');
+  const [inspectorOverride, setInspectorOverride] = useState('');
+
   const [dibuatHeader, setDibuatHeader] = useState('Dibuat Oleh :');
   const [dibuatNama, setDibuatNama] = useState<string>(PENANDATANGAN_DEFAULT.petugas.nama);
   const [dibuatJabatan, setDibuatJabatan] = useState<string>(PENANDATANGAN_DEFAULT.petugas.jabatan);
@@ -55,6 +75,15 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
   const [disetujuiHeader, setDisetujuiHeader] = useState('Disetujui Oleh :');
   const [disetujuiNama, setDisetujuiNama] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.nama);
   const [disetujuiJabatan, setDisetujuiJabatan] = useState<string>(PENANDATANGAN_DEFAULT.pengesah.jabatan);
+
+  const savedChecklist = checklistQuery.data;
+
+  useEffect(() => {
+    if (!savedChecklist) return;
+    setDocNo(savedChecklist.docNo || PATROL_CHECKLIST_DOC_NO);
+    setEffectiveDate(savedChecklist.effectiveDate ?? '');
+    setRevision(savedChecklist.revision ?? '');
+  }, [savedChecklist?.id, savedChecklist?.updatedAt]);
 
   const laporanSite = useMemo(
     () => (laporanQuery.data ?? []).filter((l) => l.siteId === lokasi.siteId),
@@ -89,7 +118,17 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
     return terbaru ? formatIndonesianDate(terbaru) : labelBulan;
   }, [umpanBulan, labelBulan]);
 
-  const payload: PatrolReportPrintPayload = useMemo(() => {
+  const tanggalChecklistDefault = useMemo(() => {
+    if (savedChecklist?.inspectionDate) {
+      return formatIndonesianDate(savedChecklist.inspectionDate);
+    }
+    return tanggalPatrolDefault;
+  }, [savedChecklist?.inspectionDate, tanggalPatrolDefault]);
+
+  const inspectorDefault =
+    savedChecklist?.inspectorName?.trim() || PENANDATANGAN_DEFAULT.petugas.nama;
+
+  const fotoPayload: PatrolReportPrintPayload = useMemo(() => {
     const namaSite = (headerLokasi.trim() || lokasi.siteName || 'KANTOR PUSAT').toUpperCase();
     return {
       headerLogos,
@@ -117,6 +156,7 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
   }, [
     headerLogos,
     judulDokumen,
+    defaultTitle,
     headerLokasi,
     lokasi.siteName,
     headerTanggal,
@@ -133,8 +173,52 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
     disetujuiJabatan,
   ]);
 
-  const sheetsHtml = useMemo(() => renderPatrolReportSheets(payload), [payload]);
-  const memuat = laporanQuery.isPending;
+  const checklistPayload: PatrolChecklistPrintPayload = useMemo(() => {
+    const merged = mergeChecklistItems(savedChecklist?.items);
+    const byNo = new Map(merged.map((item) => [item.no, item]));
+    return {
+      headerLogos,
+      docNo: docNo.trim() || PATROL_CHECKLIST_DOC_NO,
+      effectiveDate: effectiveDate.trim(),
+      revision: revision.trim(),
+      siteName: headerLokasi.trim() || lokasi.siteName || 'Kantor Pusat',
+      inspectionDateText: headerTanggal.trim() || tanggalChecklistDefault,
+      inspectorName: inspectorOverride.trim() || inspectorDefault,
+      items: PATROL_CHECKLIST_QUESTIONS.map((q) => {
+        const entry = byNo.get(q.no);
+        return {
+          no: q.no,
+          group: q.group,
+          question: q.text,
+          answer: entry?.answer ?? 'NA',
+          comment: entry?.comment ?? '',
+        };
+      }),
+      kesimpulan: savedChecklist?.kesimpulan ?? '',
+      rekomendasi: savedChecklist?.rekomendasi ?? '',
+    };
+  }, [
+    headerLogos,
+    docNo,
+    effectiveDate,
+    revision,
+    headerLokasi,
+    lokasi.siteName,
+    headerTanggal,
+    tanggalChecklistDefault,
+    inspectorOverride,
+    inspectorDefault,
+    savedChecklist,
+  ]);
+
+  const sheetsHtml = useMemo(
+    () =>
+      mode === 'checklist'
+        ? renderPatrolChecklistSheet(checklistPayload)
+        : renderPatrolReportSheets(fotoPayload),
+    [mode, checklistPayload, fotoPayload],
+  );
+  const memuat = mode === 'checklist' ? checklistQuery.isPending : laporanQuery.isPending;
 
   useEffect(() => {
     if (!autoPrint || memuat) return;
@@ -148,6 +232,10 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
     setJudulDokumen(defaultTitle);
     setHeaderLokasi('');
     setHeaderTanggal('');
+    setDocNo(savedChecklist?.docNo || PATROL_CHECKLIST_DOC_NO);
+    setEffectiveDate(savedChecklist?.effectiveDate ?? '');
+    setRevision(savedChecklist?.revision ?? '');
+    setInspectorOverride('');
     setDibuatHeader('Dibuat Oleh :');
     setDibuatNama(PENANDATANGAN_DEFAULT.petugas.nama);
     setDibuatJabatan(PENANDATANGAN_DEFAULT.petugas.jabatan);
@@ -164,71 +252,168 @@ export const PatrolPrintPreview: React.FC<PatrolPrintPreviewProps> = ({
       <style>{`@page { size: A4 portrait; margin: 0; }\n${PROCEDURAL_PRINT_CSS}`}</style>
 
       <PrintCustomizationBar
-        backLabel={isKebersihan ? "← Kembali ke Safety Patrol Kebersihan" : "← Kembali ke Safety Patrol Keamanan"}
+        backLabel={
+          isKebersihan
+            ? '← Kembali ke Safety Patrol Kebersihan'
+            : '← Kembali ke Safety Patrol Keamanan'
+        }
         onKembali={onKembali}
-        title={isKebersihan ? "Pratinjau Cetak Safety Patrol Kebersihan" : "Pratinjau Cetak Safety Patrol Keamanan"}
-        subtitle={`${lokasi.siteName} · Periode ${period} (${umpanBulan.length} foto temuan)`}
+        title={
+          mode === 'checklist'
+            ? isKebersihan
+              ? 'Pratinjau Cetak Checklist Inspeksi Kebersihan'
+              : 'Pratinjau Cetak Checklist Inspeksi Keamanan'
+            : isKebersihan
+              ? 'Pratinjau Cetak Safety Patrol Kebersihan'
+              : 'Pratinjau Cetak Safety Patrol Keamanan'
+        }
+        subtitle={
+          mode === 'checklist'
+            ? `${lokasi.siteName} · Periode ${period} · ${PATROL_CHECKLIST_DOC_NO}`
+            : `${lokasi.siteName} · Periode ${period} (${umpanBulan.length} foto temuan)`
+        }
         memuat={memuat}
         onPrint={() => window.print()}
         onResetDefaults={resetDefaults}
-        onClearSigners={() => {
-          setDibuatNama('');
-          setDiketahuiNama('');
-          setDisetujuiNama('');
-        }}
+        onClearSigners={
+          mode === 'foto'
+            ? () => {
+                setDibuatNama('');
+                setDiketahuiNama('');
+                setDisetujuiNama('');
+              }
+            : undefined
+        }
+        modeSelector={
+          <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-[6px] border border-neutral-200 text-xs">
+            <button
+              type="button"
+              onClick={() => setMode('foto')}
+              className={`px-2.5 py-1 rounded-[4px] font-semibold cursor-pointer pressable ${
+                mode === 'foto'
+                  ? 'bg-white text-neutral-900 shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              Dokumentasi Foto
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('checklist')}
+              className={`px-2.5 py-1 rounded-[4px] font-semibold cursor-pointer pressable ${
+                mode === 'checklist'
+                  ? 'bg-white text-neutral-900 shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              Checklist Inspeksi
+            </button>
+          </div>
+        }
         headerImageConfig={headerLogos}
         onHeaderImageChange={setHeaderLogos}
-        headerFields={[
-          {
-            key: 'judul',
-            label: 'Judul Dokumen',
-            value: judulDokumen,
-            onChange: setJudulDokumen,
-          },
-          {
-            key: 'lokasi',
-            label: 'Lokasi / Site',
-            value: headerLokasi,
-            onChange: setHeaderLokasi,
-            placeholder: lokasi.siteName || 'KANTOR PUSAT',
-          },
-          {
-            key: 'tanggal',
-            label: 'Tanggal Patrol',
-            value: headerTanggal,
-            onChange: setHeaderTanggal,
-            placeholder: tanggalPatrolDefault,
-          },
-        ]}
-        signerFields={[
-          {
-            id: 'dibuat',
-            headerLabel: dibuatHeader,
-            onHeaderLabelChange: setDibuatHeader,
-            nama: dibuatNama,
-            onNamaChange: setDibuatNama,
-            jabatan: dibuatJabatan,
-            onJabatanChange: setDibuatJabatan,
-          },
-          {
-            id: 'diketahui',
-            headerLabel: diketahuiHeader,
-            onHeaderLabelChange: setDiketahuiHeader,
-            nama: diketahuiNama,
-            onNamaChange: setDiketahuiNama,
-            jabatan: diketahuiJabatan,
-            onJabatanChange: setDiketahuiJabatan,
-          },
-          {
-            id: 'disetujui',
-            headerLabel: disetujuiHeader,
-            onHeaderLabelChange: setDisetujuiHeader,
-            nama: disetujuiNama,
-            onNamaChange: setDisetujuiNama,
-            jabatan: disetujuiJabatan,
-            onJabatanChange: setDisetujuiJabatan,
-          },
-        ]}
+        headerFields={
+          mode === 'checklist'
+            ? [
+                {
+                  key: 'docNo',
+                  label: 'No. Dokumen',
+                  value: docNo,
+                  onChange: setDocNo,
+                  placeholder: PATROL_CHECKLIST_DOC_NO,
+                },
+                {
+                  key: 'effectiveDate',
+                  label: 'Tanggal Efektif',
+                  value: effectiveDate,
+                  onChange: setEffectiveDate,
+                  placeholder: 'Kosongkan jika belum ditentukan',
+                },
+                {
+                  key: 'revision',
+                  label: 'Revisi',
+                  value: revision,
+                  onChange: setRevision,
+                  placeholder: 'Kosongkan jika belum ditentukan',
+                },
+                {
+                  key: 'lokasi',
+                  label: 'Lokasi / Site',
+                  value: headerLokasi,
+                  onChange: setHeaderLokasi,
+                  placeholder: lokasi.siteName || 'Kantor Pusat',
+                },
+                {
+                  key: 'tanggal',
+                  label: 'Tanggal Inspeksi',
+                  value: headerTanggal,
+                  onChange: setHeaderTanggal,
+                  placeholder: tanggalChecklistDefault,
+                },
+                {
+                  key: 'inspektor',
+                  label: 'Nama Inspektor',
+                  value: inspectorOverride,
+                  onChange: setInspectorOverride,
+                  placeholder: inspectorDefault,
+                },
+              ]
+            : [
+                {
+                  key: 'judul',
+                  label: 'Judul Dokumen',
+                  value: judulDokumen,
+                  onChange: setJudulDokumen,
+                },
+                {
+                  key: 'lokasi',
+                  label: 'Lokasi / Site',
+                  value: headerLokasi,
+                  onChange: setHeaderLokasi,
+                  placeholder: lokasi.siteName || 'KANTOR PUSAT',
+                },
+                {
+                  key: 'tanggal',
+                  label: 'Tanggal Patrol',
+                  value: headerTanggal,
+                  onChange: setHeaderTanggal,
+                  placeholder: tanggalPatrolDefault,
+                },
+              ]
+        }
+        signerFields={
+          mode === 'foto'
+            ? [
+                {
+                  id: 'dibuat',
+                  headerLabel: dibuatHeader,
+                  onHeaderLabelChange: setDibuatHeader,
+                  nama: dibuatNama,
+                  onNamaChange: setDibuatNama,
+                  jabatan: dibuatJabatan,
+                  onJabatanChange: setDibuatJabatan,
+                },
+                {
+                  id: 'diketahui',
+                  headerLabel: diketahuiHeader,
+                  onHeaderLabelChange: setDiketahuiHeader,
+                  nama: diketahuiNama,
+                  onNamaChange: setDiketahuiNama,
+                  jabatan: diketahuiJabatan,
+                  onJabatanChange: setDiketahuiJabatan,
+                },
+                {
+                  id: 'disetujui',
+                  headerLabel: disetujuiHeader,
+                  onHeaderLabelChange: setDisetujuiHeader,
+                  nama: disetujuiNama,
+                  onNamaChange: setDisetujuiNama,
+                  jabatan: disetujuiJabatan,
+                  onJabatanChange: setDisetujuiJabatan,
+                },
+              ]
+            : []
+        }
       />
 
       {memuat ? (

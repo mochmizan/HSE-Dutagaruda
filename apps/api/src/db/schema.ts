@@ -364,6 +364,45 @@ export const safetyPatrolFindings = pgTable(
   ],
 );
 
+export const safetyPatrolChecklists = pgTable(
+  "safety_patrol_checklists",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id),
+    variant: text("variant").notNull(),
+    period: date("period").notNull(),
+    inspectionDate: date("inspection_date"),
+    docNo: text("doc_no").default("DPP/FO/48/K3/02/01").notNull(),
+    effectiveDate: text("effective_date").default("").notNull(),
+    revision: text("revision").default("").notNull(),
+    inspectorName: text("inspector_name").default("").notNull(),
+    items: jsonb("items").notNull(),
+    kesimpulan: text("kesimpulan").default("").notNull(),
+    rekomendasi: text("rekomendasi").default("").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("safety_patrol_checklists_company_id_idx").on(t.companyId),
+    unique("safety_patrol_checklists_company_site_variant_period_unique").on(
+      t.companyId,
+      t.siteId,
+      t.variant,
+      t.period,
+    ),
+    check(
+      "safety_patrol_checklists_variant_check",
+      sql`"variant" IN ('keamanan', 'kebersihan')`,
+    ),
+  ],
+);
+
 export const photos = pgTable(
   "photos",
   {

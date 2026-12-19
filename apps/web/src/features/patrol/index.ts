@@ -1,6 +1,8 @@
 export * from './types';
 export { PatrolPage } from './PatrolPage';
 export { PatrolPrintPreview } from './PatrolPrintPreview';
+export { PatrolChecklistCard } from './PatrolChecklistCard';
+export * from './patrolChecklistItems';
 export { AddPatrolFindingModal } from './AddPatrolFindingModal';
 export { PatrolFindingShell } from './PatrolFindingShell';
 export { PatrolFindingBody } from './PatrolFindingBody';

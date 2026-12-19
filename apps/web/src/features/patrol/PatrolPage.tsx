@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Camera, Eye, Printer, Search } from 'lucide-react';
+import { Camera, ClipboardCheck, Eye, Printer, Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
@@ -14,6 +14,7 @@ import {
   useUnggahFotoTemuanPatroli,
 } from '@/services/api/queries';
 import { AddPatrolFindingModal } from './AddPatrolFindingModal';
+import { PatrolChecklistCard } from './PatrolChecklistCard';
 import { PatrolFeed } from './PatrolFeed';
 import { PatrolPrintHeader, PatrolPrintSignatures } from './PatrolPrintChrome';
 import { PatrolStats } from './PatrolStats';
@@ -70,6 +71,7 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [konfirmasiHapusId, setKonfirmasiHapusId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'foto' | 'checklist'>('foto');
 
   const laporanSite = useMemo(
     () => (laporanQuery.data ?? []).filter((l) => l.siteId === lokasi.siteId),
@@ -140,9 +142,12 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
     });
   };
 
-  /** Buka halaman prosedur cetak Safety Patrol (portrait A4 terisolasi mode gelap). */
-  const bukaHalamanCetakPatrol = (autoPrint = false) => {
-    const params = new URLSearchParams({ cetak: isKebersihan ? 'patrol-kebersihan' : 'patrol', bulan: periode });
+  const bukaHalamanCetakPatrol = (autoPrint = false, mode: 'foto' | 'checklist' = 'foto') => {
+    const params = new URLSearchParams({
+      cetak: isKebersihan ? 'patrol-kebersihan' : 'patrol',
+      bulan: periode,
+    });
+    if (mode === 'checklist') params.set('mode', 'checklist');
     if (autoPrint) params.set('autoprint', '1');
     window.open(
       `${window.location.origin}${window.location.pathname}?${params.toString()}`,
@@ -166,7 +171,7 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
       ikonTambah={<Camera size={13} strokeWidth={2.2} />}
       jangkarEkspor={laporanTerbaru?.id ?? null}
       namaBerkas={periode}
-      onCetak={() => bukaHalamanCetakPatrol(true)}
+      onCetak={() => bukaHalamanCetakPatrol(true, activeTab)}
       kepalaCetak={
         <PatrolPrintHeader
           lokasi={lokasiKerja}
@@ -176,64 +181,120 @@ export const PatrolPage: React.FC<PatrolPageProps> = ({
       }
       statistik={<PatrolStats total={findings.length} bulanIni={umpanBulan.length} labelBulan={labelBulan} />}
       saring={
-        <div className="no-print flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-[var(--border)]">
-          <p className="text-xs text-[var(--muted)]">
-            Menampilkan{' '}
-            <span className="font-bold text-[var(--primary)] tabular-nums">{tampil.length}</span>{' '}
-            dari <span className="tabular-nums">{umpanBulan.length}</span> foto — {labelBulan}
-          </p>
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <div className="relative min-w-[170px] flex-1 sm:flex-initial">
-              <Search
-                size={12}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              />
-              <input
-                type="text"
-                placeholder="Cari keterangan foto…"
-                value={cari}
-                onChange={(e) => setCari(e.target.value)}
-                aria-label="Cari keterangan foto"
-                className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed]"
-              />
+        <div className="no-print space-y-2.5 pb-3 mb-3 border-b border-[var(--border)]">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div
+              role="tablist"
+              aria-label="Bagian Safety Patrol"
+              className="inline-flex items-center gap-1 p-0.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-hover)]/60"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'foto'}
+                onClick={() => setActiveTab('foto')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] cursor-pointer pressable transition-colors ${
+                  activeTab === 'foto'
+                    ? 'bg-[var(--bg-main)] text-[var(--primary)] shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--primary)]'
+                }`}
+              >
+                <Camera size={12} />
+                <span>Dokumentasi Foto</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] font-mono tabular-nums bg-[var(--bg-hover)] text-[var(--muted)]">
+                  {umpanBulan.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'checklist'}
+                onClick={() => setActiveTab('checklist')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] cursor-pointer pressable transition-colors ${
+                  activeTab === 'checklist'
+                    ? 'bg-[var(--bg-main)] text-[var(--primary)] shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--primary)]'
+                }`}
+              >
+                <ClipboardCheck size={12} />
+                <span>Checklist Inspeksi</span>
+              </button>
             </div>
-            <input
-              type="text"
-              value={lokasiInput}
-              onChange={(e) => setLokasiInput(e.target.value)}
-              placeholder={lokasi.siteName}
-              aria-label="Lokasi Kerja"
-              title="Lokasi kerja untuk unggahan dan kop cetak"
-              className="min-w-[150px] flex-1 sm:flex-initial text-xs px-2.5 py-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed]"
-            />
-            <button
-              type="button"
-              onClick={() => bukaHalamanCetakPatrol(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer pressable tabular-nums"
-            >
-              <Eye size={13} />
-              <span>Pratinjau Cetak</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => bukaHalamanCetakPatrol(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] bg-[#2f80ed] hover:bg-[#2b77d4] text-white shadow-2xs cursor-pointer pressable tabular-nums"
-            >
-              <Printer size={13} />
-              <span>Cetak Laporan Patroli</span>
-            </button>
+
+            {activeTab === 'foto' && (
+              <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                <div className="relative min-w-[170px] flex-1 sm:flex-initial">
+                  <Search
+                    size={12}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Cari keterangan foto…"
+                    value={cari}
+                    onChange={(e) => setCari(e.target.value)}
+                    aria-label="Cari keterangan foto"
+                    className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed]"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={lokasiInput}
+                  onChange={(e) => setLokasiInput(e.target.value)}
+                  placeholder={lokasi.siteName}
+                  aria-label="Lokasi Kerja"
+                  title="Lokasi kerja untuk unggahan dan kop cetak"
+                  className="min-w-[150px] flex-1 sm:flex-initial text-xs px-2.5 py-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed]"
+                />
+                <button
+                  type="button"
+                  onClick={() => bukaHalamanCetakPatrol(false, 'foto')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] cursor-pointer pressable tabular-nums"
+                >
+                  <Eye size={13} />
+                  <span>Pratinjau Cetak</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => bukaHalamanCetakPatrol(true, 'foto')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[4px] bg-[#2f80ed] hover:bg-[#2b77d4] text-white shadow-2xs cursor-pointer pressable tabular-nums"
+                >
+                  <Printer size={13} />
+                  <span>Cetak Laporan Patroli</span>
+                </button>
+              </div>
+            )}
           </div>
+
+          {activeTab === 'foto' && (
+            <p className="text-xs text-[var(--muted)]">
+              Menampilkan{' '}
+              <span className="font-bold text-[var(--primary)] tabular-nums">{tampil.length}</span>{' '}
+              dari <span className="tabular-nums">{umpanBulan.length}</span> foto — {labelBulan}
+            </p>
+          )}
         </div>
       }
       isi={
         <div className="space-y-3 pb-8 flex-1">
-          <PatrolFeed
-            findings={tampil}
-            totalBulan={umpanBulan.length}
-            onHapus={setKonfirmasiHapusId}
-            onUbahCaption={handleUbahCaption}
-            onUbahOrientasi={handleUbahOrientasi}
-          />
+          {activeTab === 'checklist' ? (
+            <PatrolChecklistCard
+              siteId={lokasi.siteId}
+              siteName={lokasiKerja}
+              variant={variant}
+              period={periode}
+              labelBulan={labelBulan}
+              onCetakChecklist={() => bukaHalamanCetakPatrol(false, 'checklist')}
+            />
+          ) : (
+            <PatrolFeed
+              findings={tampil}
+              totalBulan={umpanBulan.length}
+              onHapus={setKonfirmasiHapusId}
+              onUbahCaption={handleUbahCaption}
+              onUbahOrientasi={handleUbahOrientasi}
+            />
+          )}
         </div>
       }
       tandaTangan={<PatrolPrintSignatures />}

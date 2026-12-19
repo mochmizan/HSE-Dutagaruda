@@ -532,6 +532,121 @@ table.patrol-grid-table td {
   padding: 6px 12px 18px 12px !important;
   background: transparent !important;
 }
+table.patrol-checklist-header,
+table.patrol-checklist-meta,
+table.patrol-checklist-table,
+table.patrol-checklist-summary {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 1px solid #111827 !important;
+  background: #ffffff !important;
+}
+table.patrol-checklist-meta,
+table.patrol-checklist-table,
+table.patrol-checklist-summary {
+  border-top: none !important;
+}
+table.patrol-checklist-header td,
+table.patrol-checklist-meta td,
+table.patrol-checklist-table th,
+table.patrol-checklist-table td,
+table.patrol-checklist-summary th,
+table.patrol-checklist-summary td {
+  border: 1px solid #111827 !important;
+  color: #000000 !important;
+  font-size: 9.5pt !important;
+  line-height: 1.35;
+  vertical-align: middle;
+  padding: 5px 7px !important;
+  background: #ffffff !important;
+}
+.pc-green {
+  background: #92d050 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+.pc-bold {
+  font-weight: 700 !important;
+}
+.pc-center {
+  text-align: center !important;
+}
+.pc-company-title {
+  font-size: 11.5pt !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  letter-spacing: 0.01em;
+}
+.pc-doc-meta {
+  font-size: 8.8pt !important;
+  text-align: left !important;
+  padding: 3px 7px !important;
+}
+.pc-ttd-cell {
+  vertical-align: bottom !important;
+  text-align: center !important;
+  padding: 4px 6px !important;
+}
+.pc-ttd-space {
+  height: 36px;
+}
+.pc-ttd-label {
+  font-size: 8.5pt !important;
+  font-weight: 600 !important;
+  border-top: 1px dotted #111827;
+  padding-top: 2px;
+}
+table.patrol-checklist-table th {
+  font-weight: 700 !important;
+  text-align: center !important;
+  padding: 6px 7px !important;
+}
+table.patrol-checklist-table td.pc-no {
+  text-align: center !important;
+  font-weight: 600 !important;
+}
+table.patrol-checklist-table td.pc-question {
+  text-align: left !important;
+}
+table.patrol-checklist-table td.pc-answer {
+  text-align: center !important;
+  font-weight: 700 !important;
+}
+table.patrol-checklist-table td.pc-comment {
+  text-align: left !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+tr.pc-divider-row td {
+  height: 10px !important;
+  padding: 0 !important;
+}
+table.patrol-checklist-summary th {
+  font-weight: 700 !important;
+  text-align: center !important;
+  padding: 6px 7px !important;
+}
+table.patrol-checklist-summary td {
+  vertical-align: top !important;
+  padding: 10px 10px !important;
+  min-height: 160px;
+}
+.pc-summary-block {
+  margin-bottom: 14px;
+}
+.pc-summary-block:last-child {
+  margin-bottom: 0;
+}
+.pc-summary-label {
+  font-weight: 700 !important;
+  margin-bottom: 4px;
+}
+.pc-summary-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 54px;
+}
 .patrol-photo-box {
   height: 250px;
   display: flex;
@@ -1319,6 +1434,144 @@ export function renderPatrolReportSheets(data: PatrolReportPrintPayload): string
       `;
     })
     .join('\n');
+}
+
+export interface PatrolChecklistPrintItem {
+  no: number;
+  group: 1 | 2 | 3;
+  question: string;
+  answer: 'YA' | 'TIDAK' | 'NA';
+  comment: string;
+}
+
+export interface PatrolChecklistPrintPayload {
+  headerLogos?: PrintHeaderImageConfig;
+  docNo: string;
+  effectiveDate: string;
+  revision: string;
+  siteName: string;
+  inspectionDateText: string;
+  inspectorName: string;
+  items: PatrolChecklistPrintItem[];
+  kesimpulan: string;
+  rekomendasi: string;
+}
+
+export function renderPatrolChecklistSheet(data: PatrolChecklistPrintPayload): string {
+  const leftLogo = data.headerLogos?.leftLogoSrc || LOGO_DUTAGARUDA_B64;
+  const logoHeight = data.headerLogos?.heightPx || 44;
+
+  const renderGroupRows = (group: 1 | 2 | 3) =>
+    data.items
+      .filter((item) => item.group === group)
+      .map(
+        (item) => `
+          <tr>
+            <td class="pc-no num">${escPrint(item.no)}</td>
+            <td class="pc-question">${escPrint(item.question)}</td>
+            <td class="pc-answer">${escPrint(item.answer)}</td>
+            <td class="pc-comment">${escPrint(item.comment)}</td>
+          </tr>
+        `,
+      )
+      .join('');
+
+  return `
+    <div class="print-sheet-portrait">
+      <table class="patrol-checklist-header">
+        <colgroup>
+          <col style="width:24%;" />
+          <col style="width:44%;" />
+          <col style="width:32%;" />
+        </colgroup>
+        <tbody>
+          <tr>
+            <td rowspan="3" class="pc-center">
+              <img src="${escPrint(leftLogo)}" alt="Logo PT Dutagaruda Piranti Prima" style="height:${logoHeight}px;width:auto;object-fit:contain;margin:0 auto;display:block;" />
+            </td>
+            <td rowspan="3" class="pc-company-title">PT. DUTAGARUDA PIRANTI PRIMA</td>
+            <td class="pc-doc-meta num">No. Dokumen : ${escPrint(data.docNo || 'DPP/FO/48/K3/02/01')}</td>
+          </tr>
+          <tr>
+            <td class="pc-doc-meta num">Tanggal Efektif : ${escPrint(data.effectiveDate || '')}</td>
+          </tr>
+          <tr>
+            <td class="pc-doc-meta num">Revisi : ${escPrint(data.revision || '')}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="patrol-checklist-meta">
+        <colgroup>
+          <col style="width:14%;" />
+          <col style="width:34%;" />
+          <col style="width:22%;" />
+          <col style="width:30%;" />
+        </colgroup>
+        <tbody>
+          <tr>
+            <td class="pc-green pc-bold">Lokasi</td>
+            <td>${escPrint(data.siteName)}</td>
+            <td class="num">Tanggal: ${escPrint(data.inspectionDateText)}</td>
+            <td rowspan="2" class="pc-green pc-bold pc-center">Checklist Inspeksi Lokasi Kerja Office/Site</td>
+          </tr>
+          <tr>
+            <td class="pc-green pc-bold">Inspektor</td>
+            <td>${escPrint(data.inspectorName)}</td>
+            <td class="pc-ttd-cell">
+              <div class="pc-ttd-space"></div>
+              <div class="pc-ttd-label">TTD</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="patrol-checklist-table">
+        <colgroup>
+          <col style="width:6%;" />
+          <col style="width:48%;" />
+          <col style="width:18%;" />
+          <col style="width:28%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2" class="pc-green">Pertanyaan</th>
+            <th class="pc-green">Ya/tidak/NA (Not Applicable)</th>
+            <th class="pc-green">Komentar</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGroupRows(1)}
+          <tr class="pc-divider-row"><td colspan="4" class="pc-green"></td></tr>
+          ${renderGroupRows(2)}
+          <tr class="pc-divider-row"><td colspan="4" class="pc-green"></td></tr>
+          ${renderGroupRows(3)}
+        </tbody>
+      </table>
+
+      <table class="patrol-checklist-summary">
+        <thead>
+          <tr>
+            <th class="pc-green">Kesimpulan dan Rekomendasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="pc-summary-block">
+                <div class="pc-summary-label">Kesimpulan :</div>
+                <div class="pc-summary-text">${escPrint(data.kesimpulan || '')}</div>
+              </div>
+              <div class="pc-summary-block">
+                <div class="pc-summary-label">Rekomendasi :</div>
+                <div class="pc-summary-text">${escPrint(data.rekomendasi || '')}</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
 }
 
 /* ============================================================================

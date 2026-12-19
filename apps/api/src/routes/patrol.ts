@@ -4,6 +4,7 @@ import { and, asc, eq, gt, gte, inArray, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db/client.js";
 import {
+  safetyPatrolChecklists,
   safetyPatrolFindings,
   safetyPatrolReports,
   sites,
@@ -22,11 +23,17 @@ import { presignedGet } from "../storage.js";
 import {
   idParamSchema,
   listQuerySchema,
+  patrolChecklistBodySchema,
+  patrolChecklistQuerySchema,
   patrolFindingBodySchema,
   patrolReportBodySchema,
   photoOrientationSchema,
   type PhotoOrientation,
 } from "./schemas.js";
+
+function normalizeChecklistPeriod(period: string): string {
+  return `${period.slice(0, 7)}-01`;
+}
 
 const findingParamSchema = idParamSchema.extend({ fid: z.string().min(1) });
 
@@ -123,6 +130,91 @@ export const patrolApp = new Hono()
     })
     .returning();
   return c.json(row, 201);
+  })
+
+  .get("/checklists", zValidator("query", patrolChecklistQuerySchema), async (c) => {
+  const { siteId, variant, period } = c.req.valid("query");
+  const owned = companyId(c);
+  const site = await db
+    .select()
+    .from(sites)
+    .where(and(eq(sites.id, siteId), eq(sites.companyId, owned)))
+    .limit(1);
+  if (site.length === 0) throw notFound("Lokasi");
+  const normalizedPeriod = normalizeChecklistPeriod(period);
+  const rows = await db
+    .select()
+    .from(safetyPatrolChecklists)
+    .where(
+      and(
+        eq(safetyPatrolChecklists.companyId, owned),
+        eq(safetyPatrolChecklists.siteId, siteId),
+        eq(safetyPatrolChecklists.variant, variant),
+        eq(safetyPatrolChecklists.period, normalizedPeriod),
+      ),
+    )
+    .limit(1);
+  return c.json({ checklist: rows[0] ?? null });
+  })
+
+  .put("/checklists", zValidator("json", patrolChecklistBodySchema), async (c) => {
+  const body = c.req.valid("json");
+  const owned = companyId(c);
+  const site = await db
+    .select()
+    .from(sites)
+    .where(and(eq(sites.id, body.siteId), eq(sites.companyId, owned)))
+    .limit(1);
+  if (site.length === 0) throw notFound("Lokasi");
+  const normalizedPeriod = normalizeChecklistPeriod(body.period);
+  const now = new Date();
+  const docNo = body.docNo !== undefined ? body.docNo : "DPP/FO/48/K3/02/01";
+  const effectiveDate = body.effectiveDate ?? "";
+  const revision = body.revision ?? "";
+  const inspectorName = body.inspectorName ?? "";
+  const kesimpulan = body.kesimpulan ?? "";
+  const rekomendasi = body.rekomendasi ?? "";
+  const inspectionDate = body.inspectionDate ?? null;
+
+  const [row] = await db
+    .insert(safetyPatrolChecklists)
+    .values({
+      id: newId(),
+      companyId: owned,
+      siteId: body.siteId,
+      variant: body.variant,
+      period: normalizedPeriod,
+      inspectionDate,
+      docNo,
+      effectiveDate,
+      revision,
+      inspectorName,
+      items: body.items,
+      kesimpulan,
+      rekomendasi,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [
+        safetyPatrolChecklists.companyId,
+        safetyPatrolChecklists.siteId,
+        safetyPatrolChecklists.variant,
+        safetyPatrolChecklists.period,
+      ],
+      set: {
+        inspectionDate,
+        docNo,
+        effectiveDate,
+        revision,
+        inspectorName,
+        items: body.items,
+        kesimpulan,
+        rekomendasi,
+        updatedAt: now,
+      },
+    })
+    .returning();
+  return c.json({ checklist: row });
   })
 
   .get("/:id", zValidator("param", idParamSchema), async (c) => {

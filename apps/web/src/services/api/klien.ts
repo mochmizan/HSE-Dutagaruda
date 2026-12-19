@@ -408,6 +408,58 @@ export const ubahTemuanPatroli = (
 export const hapusTemuanPatroli = (fid: string) =>
   liveDelete(`/safety-patrol-reports/findings/${fid}`);
 
+export type ApiChecklistPatroliVariant = 'keamanan' | 'kebersihan';
+export type ApiChecklistPatroliAnswer = 'YA' | 'TIDAK' | 'NA';
+
+export interface ApiChecklistPatroliItem {
+  no: number;
+  answer: ApiChecklistPatroliAnswer;
+  comment: string;
+}
+
+export interface ApiChecklistPatroli {
+  id: string;
+  companyId: string;
+  siteId: string;
+  variant: ApiChecklistPatroliVariant;
+  period: string;
+  inspectionDate: string | null;
+  docNo: string;
+  effectiveDate: string;
+  revision: string;
+  inspectorName: string;
+  items: ApiChecklistPatroliItem[];
+  kesimpulan: string;
+  rekomendasi: string;
+  updatedAt: string;
+}
+
+export interface MasukanChecklistPatroli {
+  siteId: string;
+  variant: ApiChecklistPatroliVariant;
+  period: string;
+  inspectionDate?: string | null;
+  docNo?: string;
+  effectiveDate?: string;
+  revision?: string;
+  inspectorName?: string;
+  items: ApiChecklistPatroliItem[];
+  kesimpulan?: string;
+  rekomendasi?: string;
+}
+
+export const ambilChecklistPatroli = (
+  siteId: string,
+  variant: ApiChecklistPatroliVariant,
+  period: string,
+) =>
+  liveGet<{ checklist: ApiChecklistPatroli | null }>(
+    `/safety-patrol-reports/checklists?siteId=${encodeURIComponent(siteId)}&variant=${encodeURIComponent(variant)}&period=${encodeURIComponent(period)}`,
+  );
+
+export const simpanChecklistPatroli = (body: MasukanChecklistPatroli) =>
+  livePut<{ checklist: ApiChecklistPatroli }>('/safety-patrol-reports/checklists', body);
+
 export interface MasukanUnitHidran {
   siteId: string;
   zoneId: string;

@@ -126,6 +126,34 @@ export const patrolFindingBodySchema = z.object({
   locationNote: z.string().optional(),
 });
 
+export const patrolChecklistAnswerSchema = z.enum(["YA", "TIDAK", "NA"]);
+
+export const patrolChecklistItemSchema = z.object({
+  no: z.number().int().min(1).max(20),
+  answer: patrolChecklistAnswerSchema,
+  comment: z.string().default(""),
+});
+
+export const patrolChecklistQuerySchema = z.object({
+  siteId: z.string().min(1),
+  variant: z.enum(["keamanan", "kebersihan"]),
+  period: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+});
+
+export const patrolChecklistBodySchema = z.object({
+  siteId: z.string().min(1),
+  variant: z.enum(["keamanan", "kebersihan"]),
+  period: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+  inspectionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  docNo: z.string().optional(),
+  effectiveDate: z.string().optional(),
+  revision: z.string().optional(),
+  inspectorName: z.string().optional(),
+  items: z.array(patrolChecklistItemSchema).min(1),
+  kesimpulan: z.string().optional(),
+  rekomendasi: z.string().optional(),
+});
+
 export const inspectionQuerySchema = monthQuerySchema.extend({
   unitId: z.string().min(1).optional(),
   boxId: z.string().min(1).optional(),

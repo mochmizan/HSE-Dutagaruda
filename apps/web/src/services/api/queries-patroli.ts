@@ -1,8 +1,8 @@
 /** Mutasi laporan dan temuan Safety Patrol. */
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as k from './klien';
-import { gagal, kunci } from './queries-dasar';
+import { gagal, kunci, type Period } from './queries-dasar';
 
 // ── Mutasi patroli ──
 
@@ -88,5 +88,39 @@ export function useHapusTemuanPatroli() {
       window.alert(gagal(_err));
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: kunci.laporanPatroli }),
+  });
+}
+
+export function useChecklistPatroli(
+  siteId: string | null,
+  variant: k.ApiChecklistPatroliVariant,
+  period: Period,
+) {
+  return useQuery({
+    queryKey: kunci.checklistPatroli(siteId ?? '', variant, period),
+    queryFn: async () => {
+      if (!siteId) return null;
+      const res = await k.ambilChecklistPatroli(siteId, variant, period);
+      return res.checklist;
+    },
+    enabled: Boolean(siteId),
+  });
+}
+
+export function useSimpanChecklistPatroli() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: k.MasukanChecklistPatroli) => k.simpanChecklistPatroli(body),
+    onSuccess: (res, vars) => {
+      const periodKey = vars.period.slice(0, 7);
+      qc.setQueryData(
+        kunci.checklistPatroli(vars.siteId, vars.variant, periodKey),
+        res.checklist,
+      );
+      void qc.invalidateQueries({
+        queryKey: kunci.checklistPatroli(vars.siteId, vars.variant, periodKey),
+      });
+    },
+    onError: (err) => window.alert(gagal(err)),
   });
 }

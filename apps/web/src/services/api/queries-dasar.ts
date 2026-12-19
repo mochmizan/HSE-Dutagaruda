@@ -25,6 +25,8 @@ export const kunci = {
   kotakP3k: ['kotak-p3k'] as const,
   inspeksiP3k: ['inspeksi-p3k'] as const,
   laporanPatroli: ['laporan-patroli'] as const,
+  checklistPatroli: (siteId: string, variant: k.ApiChecklistPatroliVariant, period: Period) =>
+    ['checklist-patroli', siteId, variant, period] as const,
   umpan: (month: Period) => ['umpan', month] as const,
   sampah: ['sampah'] as const,
 };

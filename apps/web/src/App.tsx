@@ -449,6 +449,7 @@ function AppIsi() {
           <PatrolPrintPreview
             variant="keamanan"
             bulan={bulanCetak}
+            modeAwal={modeCetak === 'checklist' ? 'checklist' : 'foto'}
             autoPrint={autoPrint}
             onKembali={() => {
               bersihkanQueryCetak();
@@ -461,6 +462,7 @@ function AppIsi() {
           <PatrolPrintPreview
             variant="kebersihan"
             bulan={bulanCetak}
+            modeAwal={modeCetak === 'checklist' ? 'checklist' : 'foto'}
             autoPrint={autoPrint}
             onKembali={() => {
               bersihkanQueryCetak();
