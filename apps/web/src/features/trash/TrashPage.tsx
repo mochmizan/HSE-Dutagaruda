@@ -144,7 +144,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
               <ArchiveRestore size={18} className="text-[#2383e2]" />
               <span>Sampah &amp; Backup</span>
             </h1>
-            <span className="text-[11px] px-2 py-0.5 rounded-full font-mono font-semibold tabular-nums bg-[var(--bg-hover)] text-[var(--secondary)]">
+            <span className="text-xs px-2 py-0.5 rounded-full font-mono font-semibold tabular-nums bg-[var(--bg-hover)] text-[var(--secondary)]">
               {items.length} item
             </span>
           </div>
@@ -166,7 +166,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
           <button
             type="button"
             onClick={() => setNotifikasi(null)}
-            className="text-[11px] font-semibold underline cursor-pointer shrink-0"
+            className="text-xs font-semibold underline cursor-pointer shrink-0"
           >
             Tutup
           </button>
@@ -197,7 +197,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/70 text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+                <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/70 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
                   <th className="px-4 py-2.5">Kategori</th>
                   <th className="px-4 py-2.5">Item</th>
                   <th className="px-4 py-2.5">Dihapus Oleh</th>
@@ -225,7 +225,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
                     >
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${badge.kelas}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide ${badge.kelas}`}
                         >
                           {badge.kategori}
                         </span>
@@ -234,7 +234,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
                         <div className="font-semibold text-[var(--primary)]">
                           {item.label}
                         </div>
-                        <div className="text-[11px] text-[var(--muted)]">
+                        <div className="text-xs text-[var(--muted)]">
                           {badge.jenis}
                         </div>
                       </td>
@@ -253,7 +253,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
                             type="button"
                             disabled={sedangPulihkan || sedangHapus}
                             onClick={() => tanganiPulihkan(item)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold rounded-[4px] bg-[#2383e2] text-white hover:brightness-95 pressable cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-[4px] bg-[#2383e2] text-white hover:brightness-95 pressable cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {sedangPulihkan ? (
                               <Loader2 size={12} className="animate-spin" />
@@ -266,7 +266,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
                             type="button"
                             disabled={sedangPulihkan || sedangHapus}
                             onClick={() => setKonfirmasiHapus(item)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-[4px] border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 pressable cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-[4px] border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 pressable cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {sedangHapus ? (
                               <Loader2 size={12} className="animate-spin" />

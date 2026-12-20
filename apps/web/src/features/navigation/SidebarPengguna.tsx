@@ -20,14 +20,14 @@ export const SidebarPengguna: React.FC<SidebarPenggunaProps> = ({
   <div className="p-2 border-t border-[var(--border)] space-y-1">
     <div className="flex items-center justify-between px-2 py-1">
       <div className="flex items-center gap-2 min-w-0">
-        <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+        <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
           {namaPengguna.slice(0, 2).toUpperCase()}
         </div>
         <div className="truncate">
-          <div className="text-xs font-semibold text-[var(--primary)] leading-tight truncate">
+          <div className="text-sm font-semibold text-[var(--primary)] leading-tight truncate">
             {namaPengguna}
           </div>
-          <div className="text-[10px] text-[var(--muted)] truncate">Petugas Pemeriksa K3</div>
+          <div className="text-xs text-[var(--muted)] truncate">Petugas Pemeriksa K3</div>
         </div>
       </div>
 

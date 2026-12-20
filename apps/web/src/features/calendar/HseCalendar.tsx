@@ -125,7 +125,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
           <button
             type="button"
             onClick={onToday}
-            className="px-2 py-0.5 text-[11px] font-medium border border-[var(--border-strong)] rounded-[3px] hover:bg-[var(--bg-hover)] text-[var(--primary)] transition-colors cursor-pointer pressable flex-shrink-0"
+            className="px-2 py-0.5 text-xs font-medium border border-[var(--border-strong)] rounded-[3px] hover:bg-[var(--bg-hover)] text-[var(--primary)] transition-colors cursor-pointer pressable flex-shrink-0"
           >
             Hari Ini
           </button>
@@ -133,12 +133,12 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
           {/* Pilihan Bagian / Lokasi di Kalender (Kantor Pusat) */}
           <div className="inline-flex items-center gap-1.5 pl-2 border-l border-[var(--border)]">
             <Building2 size={13} className="text-[#2383e2] flex-shrink-0" />
-            <span className="text-[11px] font-medium text-[var(--secondary)]">Bagian:</span>
+            <span className="text-xs font-medium text-[var(--secondary)]">Bagian:</span>
             <select
               aria-label="Pilih Bagian Kalender"
               value={selectedSiteId}
               onChange={(e) => onSelectSiteId?.(e.target.value)}
-              className="text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-[#2383e2] cursor-pointer"
+              className="text-xs font-semibold px-2 py-0.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-[#2383e2] cursor-pointer"
             >
               {opsiLokasi.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -151,7 +151,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
         </div>
 
         {/* Category Legend */}
-        <div className="hidden md:flex items-center gap-3 text-[11px] text-[var(--muted)]">
+        <div className="hidden md:flex items-center gap-3 text-xs text-[var(--muted)]">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#f2994a]" />
             <span>Inspeksi APAR</span>
@@ -172,7 +172,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
       </div>
 
       {/* Weekday Headers - Strictly equal 7 columns */}
-      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full border-b border-[var(--border)] text-center text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)] bg-[var(--bg-sidebar)]/30">
+      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full border-b border-[var(--border)] text-center text-xs font-semibold uppercase tracking-wider text-[var(--muted)] bg-[var(--bg-sidebar)]/30">
         {weekHeaders.map((header) => (
           <div key={header} className="py-1.5 min-w-0 border-r border-[var(--border)] last:border-r-0 truncate">
             {header}
@@ -192,7 +192,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
             <div
               key={idx}
               onClick={() => onSelectDate(isSelected ? null : day)}
-              className={`h-[68px] min-w-0 w-full p-1.5 flex flex-col justify-between transition-colors cursor-pointer group overflow-hidden ${
+              className={`min-h-[78px] min-w-0 w-full p-1.5 flex flex-col justify-between transition-colors cursor-pointer group overflow-hidden ${
                 !isCurrentMonth ? 'bg-[var(--bg-hover)]/25 text-[var(--muted)]' : 'text-[var(--primary)]'
               } ${
                 isSelected ? 'ring-2 ring-[#2383e2] ring-inset bg-[#2383e2]/5' : 'hover:bg-[var(--bg-hover)]'
@@ -200,7 +200,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
             >
               <div className="flex items-center justify-between min-w-0 w-full">
                 <span
-                  className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-medium leading-none tabular-nums flex-shrink-0 ${
+                  className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-medium leading-none tabular-nums flex-shrink-0 ${
                     today
                       ? 'bg-[#eb5757] text-white font-bold'
                       : !isCurrentMonth
@@ -212,7 +212,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
                 </span>
 
                 {dayReports.length > 0 && (
-                  <span className="text-[9px] font-mono tabular-nums text-[var(--muted)] font-medium truncate ml-1">
+                  <span className="text-xs font-mono tabular-nums text-[var(--muted)] font-medium truncate ml-1">
                     {dayReports.length} lap
                   </span>
                 )}
@@ -236,18 +236,18 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
                         color: meta.colorHex,
                         borderColor: meta.borderTint,
                       }}
-                      className={`w-full min-w-0 px-1 py-0.5 border rounded-[3px] text-[9px] font-medium flex items-center gap-1 truncate ${
+                      className={`w-full min-w-0 px-1 py-0.5 border rounded-[3px] text-xs font-medium flex items-center gap-1 truncate ${
                         !isCurrentMonth ? 'opacity-40' : ''
                       }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: meta.colorHex }} />
-                      <span className="truncate flex-1 font-mono text-[9px] leading-tight">{rep.assetCode}</span>
+                      <span className="truncate flex-1 font-mono text-xs leading-tight">{rep.assetCode}</span>
                     </div>
                   );
                 })}
 
                 {dayReports.length > 2 && (
-                  <span className="text-[8px] font-mono text-[var(--muted)] pl-0.5 leading-none">
+                  <span className="text-xs font-mono text-[var(--muted)] pl-0.5 leading-none">
                     +{dayReports.length - 2} lap
                   </span>
                 )}

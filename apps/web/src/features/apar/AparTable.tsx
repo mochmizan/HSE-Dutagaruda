@@ -93,7 +93,7 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
         <col style={{ width: 115 }} />
       </colgroup>
       <thead>
-        <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/80 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+        <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/80 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
           <th className="py-2.5 px-3 w-16 text-center align-middle">No.</th>
           <th className="py-2.5 px-3 min-w-[78px] text-center align-middle">Kode APAR</th>
           <th className="py-2.5 px-3 min-w-[78px] text-center align-middle">Zona</th>
@@ -152,7 +152,7 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
                 <span>{unit.zoneName}</span>
               </td>
 
-              <td className="py-2.5 px-3 text-center align-middle text-[11px] font-medium text-[var(--secondary)] break-words">
+              <td className="py-2.5 px-3 text-center align-middle text-xs font-medium text-[var(--secondary)] break-words">
                 {unit.jenis && unit.ukuran ? (
                   <span>
                     {unit.jenis} • {unit.ukuran}
@@ -168,14 +168,14 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
                 const sisa = unit.expiredDate ? hariMenujuKedaluwarsa(unit.expiredDate) : null;
                 const segera = sisa !== null && sisa <= 90;
                 return (
-                  <td className="py-2 px-2.5 text-center align-middle text-[10px] tabular-nums break-words space-y-0.5">
+                  <td className="py-2 px-2.5 text-center align-middle text-xs tabular-nums break-words space-y-0.5">
                     <div className="text-[var(--primary)] font-medium">
-                      <span className="text-[9px] text-[var(--muted)]">Refill: </span>
+                      <span className="text-xs text-[var(--muted)]">Refill: </span>
                       <span>{teksRefill}</span>
                     </div>
                     {teksExpired ? (
                       <div className={segera ? 'font-semibold text-amber-600 dark:text-amber-400' : 'text-[var(--secondary)]'}>
-                        <span className="text-[9px] text-[var(--muted)]">Exp: </span>
+                        <span className="text-xs text-[var(--muted)]">Exp: </span>
                         <span>{teksExpired}</span>
                       </div>
                     ) : (
@@ -202,7 +202,7 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
                             ? 'Tidak Standar'
                             : 'Belum diperiksa'
                         }`}
-                        className={`px-1.5 py-0.5 rounded-[3px] text-[10px] font-mono border inline-flex items-center gap-0.5 ${
+                        className={`px-1.5 py-0.5 rounded-[3px] text-xs font-mono border inline-flex items-center gap-0.5 ${
                           isOk
                             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold'
                             : isNotStandar
@@ -229,24 +229,24 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
               <td className="py-2.5 px-3 text-center align-middle">
                 <div className="flex flex-col items-center gap-1">
                   {tidakStandar ? (
-                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                       <X size={11} strokeWidth={2.5} /> TIDAK STANDAR
                     </span>
                   ) : denganCatatan ? (
-                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
                       <AlertCircle size={11} strokeWidth={2.3} /> STANDAR DENGAN CATATAN
                     </span>
                   ) : standar ? (
-                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       <CheckCircle2 size={11} /> STANDAR
                     </span>
                   ) : (
-                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-medium bg-[var(--bg-hover)] text-[var(--muted)] border border-[var(--border)]">
+                    <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-medium bg-[var(--bg-hover)] text-[var(--muted)] border border-[var(--border)]">
                       <AlertCircle size={11} /> Belum Diperiksa
                     </span>
                   )}
                   {statusList.length > 0 && (
-                    <ul className="w-full text-left list-none space-y-0.5 text-[10px] leading-snug text-[var(--secondary)]">
+                    <ul className="w-full text-left list-none space-y-0.5 text-xs leading-snug text-[var(--secondary)]">
                       {statusList.map((item, i) => (
                         <li key={i} className="pl-2.5 -indent-2.5 break-words">
                           - {item}
@@ -257,18 +257,18 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
                 </div>
               </td>
 
-              <td className="py-2.5 px-3 text-center align-middle text-[11px] text-[var(--secondary)]">
+              <td className="py-2.5 px-3 text-center align-middle text-xs text-[var(--secondary)]">
                 <div className="leading-tight text-center flex flex-col items-center justify-center">
                   <p className="font-medium text-[var(--primary)] truncate max-w-[145px] text-center">
                     {unit.inspectorName || 'Takamay Jason Hermantika Irsyad (Junior HSE Analyst)'}
                   </p>
-                  <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5 text-center tabular-nums">
+                  <p className="text-xs text-[var(--muted)] font-mono mt-0.5 text-center tabular-nums">
                     {tanggalTampil(unit)}
                   </p>
                 </div>
               </td>
 
-              <td className="py-2.5 px-3 align-middle text-[11px] text-[var(--secondary)]">
+              <td className="py-2.5 px-3 align-middle text-xs text-[var(--secondary)]">
                 <KeteranganTeks teks={notesText} />
               </td>
             </tr>

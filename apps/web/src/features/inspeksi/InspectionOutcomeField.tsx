@@ -36,10 +36,10 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
     <div className="p-3 rounded-[6px] border border-[var(--border)] bg-[var(--bg-sidebar)] space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <label className="text-xs font-semibold text-[var(--primary)]">
+          <label className="text-sm font-semibold text-[var(--primary)]">
             Hasil Status Akhir (Standar / Tidak Standar)
           </label>
-          <p className="text-[10px] text-[var(--muted)]">
+          <p className="text-xs text-[var(--muted)]">
             Dihitung otomatis dari {jumlahKomponen} komponen di atas. Anda dapat menyesuaikan bila ada catatan khusus.
           </p>
         </div>
@@ -48,7 +48,7 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
           value={overallStatus}
           onChange={(e) => onUbahOverallStatus(e.target.value as OverallStatus)}
           disabled={terbit}
-          className={`text-xs font-semibold px-2.5 py-1 rounded-[4px] border cursor-pointer tabular-nums disabled:opacity-60 disabled:cursor-not-allowed ${
+          className={`text-sm font-semibold px-2.5 py-1 rounded-[4px] border cursor-pointer tabular-nums disabled:opacity-60 disabled:cursor-not-allowed ${
             overallStatus === 'LAYAK'
               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
               : overallStatus === 'LAYAK_DENGAN_CATATAN'
@@ -63,7 +63,7 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
       </div>
 
       {isOverridden && (
-        <p className="text-[10px] text-amber-600 dark:text-amber-400 italic">
+        <p className="text-xs text-amber-600 dark:text-amber-400 italic">
           *Status telah disesuaikan secara manual oleh petugas pemeriksa.
         </p>
       )}
@@ -71,7 +71,7 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
 
     {tampilkanCatatanTambahan && (
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[var(--primary)]">
+        <label className="text-sm font-semibold text-[var(--primary)]">
           Catatan Temuan Tambahan
         </label>
         <textarea
@@ -80,14 +80,14 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
           onChange={(e) => onUbahNotes(e.target.value)}
           disabled={terbit}
           placeholder={placeholderCatatan}
-          className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full text-sm p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
         />
       </div>
     )}
 
     {tampilkanRekomendasi && (
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[var(--primary)]">
+        <label className="text-sm font-semibold text-[var(--primary)]">
           Tindakan Rekomendasi
         </label>
         <textarea
@@ -96,7 +96,7 @@ export const InspectionOutcomeField: React.FC<InspectionOutcomeFieldProps> = ({
           onChange={(e) => onUbahTindakLanjut(e.target.value)}
           disabled={terbit}
           placeholder={placeholderTindakLanjut}
-          className="w-full text-xs p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full text-sm p-2.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] disabled:opacity-60 disabled:cursor-not-allowed"
         />
       </div>
     )}

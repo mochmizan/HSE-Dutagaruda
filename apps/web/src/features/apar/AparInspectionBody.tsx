@@ -126,7 +126,7 @@ export const AparInspectionBody: React.FC<AparInspectionBodyProps> = ({
       onUbahNotes={onUbahNotes}
       onUbahTindakLanjut={onUbahTindakLanjut}
       tampilkanCatatanTambahan={false}
-      tampilkanRekomendasi={false}
+      tampilkanRekomendasi={true}
     />
 
     <InspectionModalFooter

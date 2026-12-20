@@ -48,7 +48,7 @@ export const P3kUnitTable: React.FC<P3kUnitTableProps> = ({ units, onBuka }) => 
         <col className="w-[160px]" />
       </colgroup>
       <thead>
-        <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/80 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+        <tr className="border-b border-[var(--border)] bg-[var(--bg-sidebar)]/80 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
           <th className="py-2.5 px-3 text-center align-middle">No.</th>
           <th className="py-2.5 px-3 text-center align-middle">Kode Kotak</th>
           <th className="py-2.5 px-3 text-center align-middle">Zona / Lantai</th>
@@ -89,14 +89,14 @@ export const P3kUnitTable: React.FC<P3kUnitTableProps> = ({ units, onBuka }) => 
               </td>
 
               <td className="py-2.5 px-3 text-center align-middle">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#27ae60]/12 border border-[#27ae60]/30 text-[#27ae60]">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-xs font-bold bg-[#27ae60]/12 border border-[#27ae60]/30 text-[#27ae60]">
                   Tipe {u.boxType} (≤ {u.boxType === 'A' ? '25' : u.boxType === 'B' ? '50' : '100'})
                 </span>
               </td>
 
               <td className="py-2.5 px-3 text-center align-middle">
                 {isCompleted ? (
-                  <div className="flex items-center justify-center gap-1 flex-wrap text-[10px] font-mono tabular-nums">
+                  <div className="flex items-center justify-center gap-1 flex-wrap text-xs font-mono tabular-nums">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold">
                       {u.standarCount} Standar
                     </span>
@@ -112,38 +112,38 @@ export const P3kUnitTable: React.FC<P3kUnitTableProps> = ({ units, onBuka }) => 
                     )}
                   </div>
                 ) : (
-                  <span className="text-[11px] text-[var(--muted)]">0 / 21 item</span>
+                  <span className="text-xs text-[var(--muted)]">0 / 21 item</span>
                 )}
               </td>
 
               <td className="py-2.5 px-3 text-center align-middle">
                 {tidakStandar ? (
-                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-bold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                     <X size={11} strokeWidth={2.5} /> TIDAK STANDAR
                   </span>
                 ) : isCompleted ? (
-                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <CheckCircle2 size={11} /> STANDAR
                   </span>
                 ) : (
-                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-medium bg-[var(--bg-hover)] text-[var(--muted)] border border-[var(--border)]">
+                  <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-medium bg-[var(--bg-hover)] text-[var(--muted)] border border-[var(--border)]">
                     <AlertCircle size={11} /> Belum Diperiksa
                   </span>
                 )}
               </td>
 
-              <td className="py-2.5 px-3 text-center align-middle text-[11px] text-[var(--secondary)]">
+              <td className="py-2.5 px-3 text-center align-middle text-xs text-[var(--secondary)]">
                 <div className="leading-tight text-center flex flex-col items-center justify-center">
                   <p className="font-medium text-[var(--primary)] truncate max-w-[165px]">
                     {u.inspectorName}
                   </p>
-                  <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5 tabular-nums">
+                  <p className="text-xs text-[var(--muted)] font-mono mt-0.5 tabular-nums">
                     {isCompleted ? fmtTgl(u.inspectionDate) : 'Bulan Ini'}
                   </p>
                 </div>
               </td>
 
-              <td className="py-2.5 px-3 align-middle text-[11px] text-[var(--secondary)]">
+              <td className="py-2.5 px-3 align-middle text-xs text-[var(--secondary)]">
                 <KeteranganTeks teks={u.notes} />
               </td>
             </tr>

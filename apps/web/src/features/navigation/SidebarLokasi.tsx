@@ -41,7 +41,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
   onSimpanBaru,
 }) => (
   <div className="px-2 pt-4 space-y-1">
-    <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center justify-between">
+    <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-[var(--muted)] flex items-center justify-between">
       <span>Kantor Pusat &amp; Lokasi</span>
       <button
         type="button"
@@ -70,7 +70,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
               e.preventDefault();
               onBukaMenu({ x: e.clientX, y: e.clientY, jenis: 'lokasi', id: site.id, nama: labelLokasi });
             }}
-            className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-[4px] cursor-pointer pressable-subtle group ${
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-[4px] cursor-pointer pressable-subtle group ${
               aktif
                 ? 'bg-[var(--bg-hover)] font-semibold text-[var(--primary)]'
                 : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)]'
@@ -87,7 +87,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
                   if (e.key === 'Escape') keadaan.setSuntingId(null);
                 }}
                 aria-label="Nama lokasi"
-                className="flex-1 min-w-0 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[3px] px-1.5 py-0.5 text-[var(--primary)] focus:outline-none"
+                className="flex-1 min-w-0 text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[3px] px-1.5 py-0.5 text-[var(--primary)] focus:outline-none"
               />
             ) : (
               <button
@@ -157,7 +157,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
                     onPilih(site.id);
                     onNavigateView?.(kat.view);
                   }}
-                  className={`w-full flex items-center gap-2 px-2 py-1 text-[11px] rounded-[3px] cursor-pointer pressable-subtle ${
+                  className={`w-full flex items-center gap-2 px-2 py-1 text-xs rounded-[3px] cursor-pointer pressable-subtle ${
                     aktif && currentView === kat.view
                       ? 'bg-[var(--bg-active)] font-semibold text-[var(--primary)]'
                       : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
@@ -166,7 +166,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
                   {kat.ikon}
                   <span className="flex-1 text-left truncate">{kat.label}</span>
                   {kat.badge > 0 && (
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold tabular-nums ${kat.badgeKelas}`}>
+                    <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono font-bold tabular-nums ${kat.badgeKelas}`}>
                       {kat.badge}
                     </span>
                   )}
@@ -196,7 +196,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
         }}
         placeholder="Nama bagian / lokasi baru…"
         aria-label="Nama bagian / lokasi baru"
-        className="w-full text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] px-2.5 py-1 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none"
+        className="w-full text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] px-2.5 py-1 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none"
       />
     )}
 
@@ -204,7 +204,7 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
       <button
         type="button"
         onClick={() => onNavigateView?.('trash')}
-        className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-[4px] cursor-pointer transition-colors pressable-subtle ${
+        className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-sm rounded-[4px] cursor-pointer transition-colors pressable-subtle ${
           currentView === 'trash'
             ? 'bg-[var(--bg-active)] font-semibold text-[var(--primary)]'
             : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'

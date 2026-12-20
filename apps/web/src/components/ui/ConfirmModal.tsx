@@ -78,10 +78,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </button>
         </div>
         <div className="px-4 py-3 space-y-3">
-          <p className="text-xs text-[var(--secondary)] leading-relaxed">{message}</p>
+          <p className="text-sm text-[var(--secondary)] leading-relaxed">{message}</p>
           {expected && (
             <label className="block space-y-1.5">
-              <span className="block text-[11px] font-medium text-[var(--secondary)]">
+              <span className="block text-xs font-medium text-[var(--secondary)]">
                 Ketik{' '}
                 <span className="font-mono font-bold text-red-600 dark:text-red-400">
                   {expected}
@@ -100,7 +100,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                   }
                 }}
                 placeholder={expected}
-                className="w-full px-2.5 py-1.5 text-xs font-mono uppercase rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-red-500"
+                className="w-full px-2.5 py-1.5 text-sm font-mono uppercase rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-red-500"
               />
             </label>
           )}
@@ -109,7 +109,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 text-xs font-medium text-[var(--secondary)] border border-[var(--border)] rounded-[4px] hover:bg-[var(--bg-hover)] pressable cursor-pointer"
+            className="px-3 py-1.5 text-sm font-medium text-[var(--secondary)] border border-[var(--border)] rounded-[4px] hover:bg-[var(--bg-hover)] pressable cursor-pointer"
           >
             Batal
           </button>
@@ -118,7 +118,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             disabled={!isReady}
             onClick={submitConfirm}
             style={{ backgroundColor: accent }}
-            className="px-3 py-1.5 text-xs font-semibold text-white rounded-[4px] hover:brightness-95 pressable cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3 py-1.5 text-sm font-semibold text-white rounded-[4px] hover:brightness-95 pressable cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {confirmLabel}
           </button>

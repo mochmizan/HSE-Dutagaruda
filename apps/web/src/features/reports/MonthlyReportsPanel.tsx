@@ -90,19 +90,19 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
     switch (status) {
       case 'LAYAK':
         return (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 size={10} /> LAYAK
           </span>
         );
       case 'LAYAK_DENGAN_CATATAN':
         return (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
             <AlertCircle size={10} /> CATATAN
           </span>
         );
       case 'TIDAK_LAYAK':
         return (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">
             <XCircle size={10} /> TIDAK LAYAK
           </span>
         );
@@ -116,18 +116,18 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={15} className="text-[#2383e2]" />
-            <span className="text-xs font-semibold text-[var(--primary)] tracking-tight">
+            <span className="text-sm font-semibold text-[var(--primary)] tracking-tight">
               Daftar Laporan Bulan Ini
             </span>
           </div>
 
-          <span className="text-[10px] bg-[var(--bg-active)] text-[var(--muted)] font-mono font-semibold px-2 py-0.5 rounded-full tabular-nums">
+          <span className="text-xs bg-[var(--bg-active)] text-[var(--muted)] font-mono font-semibold px-2 py-0.5 rounded-full tabular-nums">
             {displayed.length} laporan
           </span>
         </div>
 
         {/* View mode toggle (Semua Bulan Ini vs Tanggal Terpilih) */}
-        <div className="flex items-center gap-1 bg-[var(--bg-main)] p-0.5 rounded-[4px] border border-[var(--border)] text-[11px]">
+        <div className="flex items-center gap-1 bg-[var(--bg-main)] p-0.5 rounded-[4px] border border-[var(--border)] text-xs">
           <button
             type="button"
             onClick={() => setFilterMode('ALL_MONTH')}
@@ -163,10 +163,10 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
           <div className="flex items-center justify-between px-2 py-1 bg-[#2383e2]/10 border border-[#2383e2]/25 rounded-[4px] text-xs text-[#2383e2]">
             <div className="flex items-center gap-1 min-w-0">
               <Target size={11} className="flex-shrink-0" />
-              <span className="font-medium text-[11px] truncate">
+              <span className="font-medium text-xs truncate">
                 Fokus: {format(selectedDate, 'd MMMM yyyy', { locale: idLocale })}
               </span>
-              <span className="text-[10px] opacity-75 font-mono">
+              <span className="text-xs opacity-75 font-mono">
                 ({selectedDateReports.length})
               </span>
             </div>
@@ -174,7 +174,7 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterMode('SELECTED_DATE')}
-                className="text-[10px] underline hover:opacity-80 cursor-pointer"
+                className="text-xs underline hover:opacity-80 cursor-pointer"
               >
                 Hanya Hari Ini
               </button>
@@ -197,7 +197,7 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
           placeholder="Cari kode unit, zona, atau catatan..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-2.5 py-1 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2]"
+          className="w-full px-2.5 py-1 text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2]"
         />
       </div>
 
@@ -214,7 +214,7 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
               <>
                 <FileText size={24} className="mx-auto mb-2 opacity-40" />
                 <p className="font-medium">Tidak ada laporan ditemukan</p>
-                <p className="text-[11px] mt-1">
+                <p className="text-xs mt-1">
                   {filterMode === 'SELECTED_DATE'
                     ? 'Tidak ada inspeksi pada tanggal ini.'
                     : 'Coba pilih kategori atau kata kunci lain.'}
@@ -262,14 +262,14 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
                           color: meta.colorHex,
                           borderColor: meta.borderTint,
                         }}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] border text-[10px] font-semibold whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] border text-xs font-semibold whitespace-nowrap"
                       >
                         <span>{meta.icon}</span>
                         <span>{meta.label}</span>
                       </span>
 
                       {isSelectedDateReport && (
-                        <span className="text-[9px] font-bold text-[#2383e2] bg-[#2383e2]/15 px-1.5 py-0.2 rounded">
+                        <span className="text-xs font-bold text-[#2383e2] bg-[#2383e2]/15 px-1.5 py-0.2 rounded">
                           • Terpilih
                         </span>
                       )}
@@ -280,23 +280,23 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
 
                   {/* Asset Code & Zone */}
                   <div>
-                    <h4 className="text-xs font-semibold text-[var(--primary)] leading-tight group-hover:text-[#2383e2] transition-colors">
+                    <h4 className="text-sm font-semibold text-[var(--primary)] leading-tight group-hover:text-[#2383e2] transition-colors">
                       {report.assetCode}
                     </h4>
-                    <p className="text-[11px] text-[var(--muted)] truncate mt-0.5">
+                    <p className="text-xs text-[var(--muted)] truncate mt-0.5">
                       {report.zoneName}
                     </p>
                   </div>
 
                   {/* Summary notes with smart quotes and pretty wrap */}
                   {report.summaryNotes && (
-                    <p className="text-[11px] text-[var(--secondary)] line-clamp-2 italic bg-[var(--bg-sidebar)]/60 p-1.5 rounded-[3px] border border-[var(--border)] [text-wrap:pretty]">
+                    <p className="text-xs text-[var(--secondary)] line-clamp-2 italic bg-[var(--bg-sidebar)]/60 p-1.5 rounded-[3px] border border-[var(--border)] [text-wrap:pretty]">
                       “{report.summaryNotes}”
                     </p>
                   )}
 
                   {/* Footer: Date & Inspector */}
-                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border)] text-[10px] text-[var(--muted)]">
+                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border)] text-xs text-[var(--muted)]">
                     <span className="flex items-center gap-1 font-mono tabular-nums">
                       <Calendar size={11} strokeWidth={1.75} /> {format(parsedDate, 'd MMM, HH:mm')}
                     </span>

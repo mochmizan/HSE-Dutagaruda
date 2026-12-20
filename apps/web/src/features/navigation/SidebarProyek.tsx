@@ -56,7 +56,7 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
           🛡️
         </div>
         <div className="flex-1 min-w-0 text-left">
-          <div className="text-[13px] font-semibold text-[var(--primary)] truncate leading-tight">
+          <div className="text-sm font-semibold text-[var(--primary)] truncate leading-tight">
             {namaProyek}
           </div>
         </div>
@@ -68,7 +68,7 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
       {keadaan.terbuka && (
         <div className="mt-1 -ml-7 w-[calc(100%+1.75rem)] space-y-0.5">
           <div className="flex items-center justify-between px-2 pt-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
               Proyek
             </span>
             <button
@@ -97,7 +97,7 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
                   if (e.key === 'Escape') keadaan.setSuntingId(null);
                 }}
                 aria-label="Nama proyek"
-                className="w-full text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[3px] px-2 py-1 text-[var(--primary)] focus:outline-none"
+                className="w-full text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[3px] px-2 py-1 text-[var(--primary)] focus:outline-none"
               />
             ) : (
               <div
@@ -106,7 +106,7 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
                   e.preventDefault();
                   onBukaMenu({ x: e.clientX, y: e.clientY, jenis: 'proyek', id: p.id, nama: p.nama });
                 }}
-                className={`w-full flex items-center gap-2 px-2 py-1 text-xs rounded-[4px] cursor-pointer pressable-subtle ${
+                className={`w-full flex items-center gap-2 px-2 py-1 text-sm rounded-[4px] cursor-pointer pressable-subtle ${
                   p.id === perusahaanId
                     ? 'bg-[var(--bg-hover)] font-semibold text-[var(--primary)]'
                     : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
@@ -149,7 +149,7 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
               }}
               placeholder="Nama proyek baru…"
               aria-label="Nama proyek baru"
-              className="w-full text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] px-2 py-1 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none"
+              className="w-full text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] px-2 py-1 text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none"
             />
           )}
         </div>

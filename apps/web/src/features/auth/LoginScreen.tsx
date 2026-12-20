@@ -40,9 +40,6 @@ export const LoginScreen: React.FC = () => {
           <h1 className="text-lg font-bold text-[var(--primary)] tracking-tight">
             Digitalisasi Inspeksi K3
           </h1>
-          <p className="text-xs text-[var(--muted)] text-center">
-            Masuk untuk mengakses laporan pemeriksaan berkala
-          </p>
         </div>
 
         <form
@@ -50,7 +47,7 @@ export const LoginScreen: React.FC = () => {
           className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-modal)] p-5 shadow-xs space-y-3"
         >
           <div className="space-y-1">
-            <label htmlFor="email" className="text-xs font-semibold text-[var(--primary)]">
+            <label htmlFor="email" className="text-sm font-semibold text-[var(--primary)]">
               Email
             </label>
             <input
@@ -61,12 +58,12 @@ export const LoginScreen: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@perusahaan.id"
-              className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] tabular-nums"
+              className="w-full px-2.5 py-1.5 text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] tabular-nums"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="sandi" className="text-xs font-semibold text-[var(--primary)]">
+            <label htmlFor="sandi" className="text-sm font-semibold text-[var(--primary)]">
               Kata Sandi
             </label>
             <input
@@ -77,12 +74,12 @@ export const LoginScreen: React.FC = () => {
               value={sandi}
               onChange={(e) => setSandi(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2]"
+              className="w-full px-2.5 py-1.5 text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2]"
             />
           </div>
 
           {pesanGagal && (
-            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-600 dark:text-rose-400">
+            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] bg-rose-500/10 border border-rose-500/25 text-xs text-rose-600 dark:text-rose-400">
               <AlertCircle size={12} className="flex-shrink-0" />
               <span>{pesanGagal}</span>
             </div>
@@ -91,7 +88,7 @@ export const LoginScreen: React.FC = () => {
           <button
             type="submit"
             disabled={masuk.isPending}
-            className="w-full flex items-center justify-center gap-2 py-1.5 bg-[#2383e2] hover:bg-[#1a73cb] text-white text-xs font-semibold rounded-[4px] shadow-xs cursor-pointer pressable disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 py-1.5 bg-[#2383e2] hover:bg-[#1a73cb] text-white text-sm font-semibold rounded-[4px] shadow-xs cursor-pointer pressable disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {masuk.isPending ? (
               <>

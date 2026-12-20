@@ -15,7 +15,7 @@ interface PatrolStatsProps {
  * sengaja tanpa bilah: angka bulan sudah muncul di kartu sebelah, jadi bilah
  * kedua mengulang informasi yang sama.
  */
-export const PatrolStats: React.FC<PatrolStatsProps> = ({ total, bulanIni, labelBulan }) => {
+export const PatrolStats: React.FC<PatrolStatsProps> = ({ total, bulanIni }) => {
   const persenBulan = total ? Math.round((bulanIni / total) * 100) : 0;
 
   return (
@@ -25,25 +25,21 @@ export const PatrolStats: React.FC<PatrolStatsProps> = ({ total, bulanIni, label
         judul="Total Foto Terdaftar"
         nilai={total}
         satuan="Foto"
-        rincian={`Bulan ${labelBulan} dipilih`}
         ikon="📷"
-        kaki="Dokumentasi seluruh periode"
       />
       <KartuStatistik
         nada="hijau"
         judul="Foto Bulan Ini"
         nilai={bulanIni}
         satuan="Foto"
-        rincian={`dari ${total} foto terdaftar`}
         ikon="✅"
         lencana="Terbaru"
-        kaki="Umpan bulan terpilih"
         isi={
           <div className="mt-2">
             <div className="flex h-1.5 rounded-full overflow-hidden bg-emerald-500/15">
               <div className="bg-emerald-500" style={{ width: `${persenBulan}%` }} />
             </div>
-            <div className="mt-1.5 text-[10px] text-[var(--muted)] tabular-nums">
+            <div className="mt-1.5 text-xs text-[var(--muted)] tabular-nums">
               {persenBulan}% foto ada di bulan ini
             </div>
           </div>

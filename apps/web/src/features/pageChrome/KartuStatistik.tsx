@@ -12,7 +12,7 @@ interface KartuStatistikProps {
   /** Lencana kecil di kanan judul, mis. `Lengkap` / `Prioritas`. */
   lencana?: string;
   /** Kaki kartu di atas garis pemisah. */
-  kaki: string;
+  kaki?: string;
   ikon?: React.ReactNode;
   /** Warna aksen untuk `nada="aksen"`; wajib bila nada aksen. */
   aksen?: string;
@@ -105,13 +105,13 @@ export const KartuStatistik: React.FC<KartuStatistikProps> = ({
         <div className="flex items-center gap-2 min-w-0">
           {ikon && (
             <span
-              className={`w-6 h-6 rounded-[5px] border grid place-items-center text-[12px] leading-none flex-shrink-0 ${KELAS_IKON[nada]}`}
+              className={`w-6 h-6 rounded-[5px] border grid place-items-center text-xs leading-none flex-shrink-0 ${KELAS_IKON[nada]}`}
             >
               {ikon}
             </span>
           )}
           <span
-            className={`text-[11px] uppercase tracking-wider font-semibold truncate ${KELAS_JUDUL[nada]}`}
+            className={`text-xs uppercase tracking-wider font-semibold truncate ${KELAS_JUDUL[nada]}`}
             style={gayaJudul}
           >
             {judul}
@@ -119,7 +119,7 @@ export const KartuStatistik: React.FC<KartuStatistikProps> = ({
         </div>
         {lencana && (
           <span
-            className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-[3px] border flex-shrink-0 ${KELAS_LENCANA[nada]}`}
+            className={`text-xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-[3px] border flex-shrink-0 ${KELAS_LENCANA[nada]}`}
             style={gayaLencana}
           >
             {lencana}
@@ -135,20 +135,22 @@ export const KartuStatistik: React.FC<KartuStatistikProps> = ({
           >
             {nilai}
           </span>
-          <span className="text-[11px] font-medium text-[var(--muted)]">{satuan}</span>
+          <span className="text-xs font-medium text-[var(--muted)]">{satuan}</span>
         </div>
         {rincian && (
-          <p className="mt-1 text-[10px] text-[var(--muted)] tabular-nums">{rincian}</p>
+          <p className="mt-1 text-xs text-[var(--muted)] tabular-nums">{rincian}</p>
         )}
         {isi}
       </div>
 
-      <div
-        className={`mt-2.5 pt-1.5 border-t text-[10px] font-medium ${KELAS_KAKI[nada]}`}
-        style={gayaKaki}
-      >
-        {kaki}
-      </div>
+      {kaki && (
+        <div
+          className={`mt-2.5 pt-1.5 border-t text-xs font-medium ${KELAS_KAKI[nada]}`}
+          style={gayaKaki}
+        >
+          {kaki}
+        </div>
+      )}
     </div>
   );
 };
