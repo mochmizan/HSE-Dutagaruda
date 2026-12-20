@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { InspectionCategory } from '../../types/hse';
 import { useKonteksLokasi } from '../konteksLokasi';
 import { useBuatProyek, useDaftarProyek, useHapusProyek, usePindahProyek, useSesi, useUbahProyek } from '../auth/sesi';
@@ -64,6 +65,7 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
   });
 
   const [menu, setMenu] = useState<MenuAksi | null>(null);
+  const [konfirmasiHapus, setKonfirmasiHapus] = useState<MenuAksi | null>(null);
 
   useEffect(() => {
     if (!menu) return;
@@ -131,12 +133,14 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
     simpanProyekBaru,
     simpanNamaProyek,
     mulaiSunting,
+    mintaHapus,
     jalankanHapus,
     simpanLokasiBaru,
     simpanNamaSunting,
   } = buatAksiSidebar({
     menu,
     setMenu,
+    setKonfirmasiHapus,
     lokasi,
     daftarProyek: daftarProyek.data ?? [],
     perusahaanId: sesi.data?.perusahaanId,
@@ -200,7 +204,27 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
         keluarBerjalan={keluarBerjalan}
       />
 
-      {menu && <MenuKonteks menu={menu} onSunting={mulaiSunting} onHapus={jalankanHapus} />}
+      {menu && <MenuKonteks menu={menu} onSunting={mulaiSunting} onHapus={mintaHapus} />}
+
+      <ConfirmModal
+        isOpen={konfirmasiHapus !== null}
+        title={
+          konfirmasiHapus?.jenis === 'proyek'
+            ? `Hapus Proyek "${konfirmasiHapus.nama}"?`
+            : `Hapus Lokasi "${konfirmasiHapus?.nama ?? ''}"?`
+        }
+        message={
+          konfirmasiHapus?.jenis === 'proyek'
+            ? `Seluruh lokasi dan data di dalam proyek "${konfirmasiHapus.nama}" akan dihapus permanen dan tidak dapat dipulihkan.`
+            : `Seluruh zona, unit, dan inspeksi di dalam lokasi "${konfirmasiHapus?.nama ?? ''}" akan dipindahkan ke Sampah & Backup dan dapat dipulihkan dalam 30 hari.`
+        }
+        confirmLabel={konfirmasiHapus?.jenis === 'proyek' ? 'Hapus Permanen' : 'Hapus Lokasi'}
+        accent="#dc2626"
+        onClose={() => setKonfirmasiHapus(null)}
+        onConfirm={() => {
+          if (konfirmasiHapus) jalankanHapus(konfirmasiHapus);
+        }}
+      />
     </aside>
   );
 };

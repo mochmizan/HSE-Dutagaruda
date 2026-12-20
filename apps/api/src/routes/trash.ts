@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, desc, eq, inArray, lt } from "drizzle-orm";
+import { and, desc, eq, lte } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { companyId, requireSession } from "../auth/middleware.js";
@@ -65,6 +65,12 @@ async function restorePayload(
   payload: unknown,
 ): Promise<void> {
   switch (entityType) {
+    case "site": {
+      const { site } = payload as TrashPayloadByType["site"];
+      await tx.insert(sites).values(reviveTimestamps(site)).onConflictDoNothing();
+      return;
+    }
+
     case "zone": {
       const { zone } = payload as TrashPayloadByType["zone"];
       if (!(await siteExists(tx, zone.siteId, owned))) {
@@ -255,39 +261,33 @@ export const trashApp = new Hono()
 
   .post("/purge-expired", async (c) => {
     const owned = companyId(c);
-    const expired = await db
-      .select()
-      .from(trashItems)
-      .where(and(eq(trashItems.companyId, owned), lt(trashItems.expiresAt, new Date())));
-    if (expired.length === 0) {
+    const now = new Date();
+    const deleted = await db
+      .delete(trashItems)
+      .where(and(eq(trashItems.companyId, owned), lte(trashItems.expiresAt, now)))
+      .returning();
+    if (deleted.length === 0) {
       return c.json({ ok: true, purged: 0 });
     }
-    const ids = expired.map((r) => r.id);
-    await db
-      .delete(trashItems)
-      .where(and(eq(trashItems.companyId, owned), inArray(trashItems.id, ids)));
-    const keys = expired.flatMap((r) => collectS3Keys(r.payload));
+    const keys = deleted.flatMap((r) => collectS3Keys(r.payload));
     await deleteObjectsBestEffort(keys);
-    return c.json({ ok: true, purged: expired.length });
+    return c.json({ ok: true, purged: deleted.length });
   })
 
   .post("/:id/restore", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
     const owned = companyId(c);
-    const rows = await db
-      .select()
-      .from(trashItems)
-      .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)))
-      .limit(1);
-    if (rows.length === 0) throw notFound("Item sampah");
-    const item = rows[0];
-    const entityType = item.entityType as TrashEntityType;
+    let restored: { entityType: TrashEntityType; entityId: string };
     try {
-      await db.transaction(async (tx) => {
-        await restorePayload(tx, owned, entityType, item.payload);
-        await tx
+      restored = await db.transaction(async (tx) => {
+        const [item] = await tx
           .delete(trashItems)
-          .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)));
+          .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)))
+          .returning();
+        if (!item) throw notFound("Item sampah");
+        const entityType = item.entityType as TrashEntityType;
+        await restorePayload(tx, owned, entityType, item.payload);
+        return { entityType, entityId: item.entityId };
       });
     } catch (err) {
       if (err instanceof HTTPException) throw err;
@@ -298,22 +298,18 @@ export const trashApp = new Hono()
       }
       throw err;
     }
-    return c.json({ ok: true, entityType, entityId: item.entityId });
+    return c.json({ ok: true, entityType: restored.entityType, entityId: restored.entityId });
   })
 
   .delete("/:id", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
     const owned = companyId(c);
-    const rows = await db
-      .select()
-      .from(trashItems)
-      .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)))
-      .limit(1);
-    if (rows.length === 0) throw notFound("Item sampah");
-    await db
+    const deleted = await db
       .delete(trashItems)
-      .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)));
-    const keys = collectS3Keys(rows[0].payload);
+      .where(and(eq(trashItems.id, id), eq(trashItems.companyId, owned)))
+      .returning();
+    if (deleted.length === 0) throw notFound("Item sampah");
+    const keys = collectS3Keys(deleted[0].payload);
     await deleteObjectsBestEffort(keys);
     return c.json({ ok: true });
   });

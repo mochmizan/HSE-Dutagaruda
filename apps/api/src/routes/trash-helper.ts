@@ -10,6 +10,7 @@ import {
   type photos,
   type safetyPatrolFindings,
   type safetyPatrolReports,
+  type sites,
   trashItems,
   type zones,
 } from "../db/schema.js";
@@ -23,7 +24,8 @@ export type TrashEntityType =
   | "hydrant_inspection"
   | "p3k_inspection"
   | "patrol_finding"
-  | "zone";
+  | "zone"
+  | "site";
 
 export type TrashPayloadByType = {
   apar_unit: {
@@ -59,6 +61,9 @@ export type TrashPayloadByType = {
   };
   zone: {
     zone: typeof zones.$inferSelect;
+  };
+  site: {
+    site: typeof sites.$inferSelect;
   };
 };
 

@@ -18,7 +18,7 @@ interface TrashPageProps {
 }
 
 interface KategoriBadge {
-  kategori: 'APAR' | 'Hydrant' | 'P3K' | 'Patroli' | 'Zona';
+  kategori: 'APAR' | 'Hydrant' | 'P3K' | 'Patroli' | 'Zona' | 'Lokasi';
   jenis: string;
   kelas: string;
 }
@@ -63,6 +63,11 @@ const BADGE_KATEGORI: Record<ApiTrashEntityType, KategoriBadge> = {
     kategori: 'Zona',
     jenis: 'Zona Lokasi',
     kelas: 'bg-violet-500/15 text-violet-700 dark:text-violet-400',
+  },
+  site: {
+    kategori: 'Lokasi',
+    jenis: 'Lokasi',
+    kelas: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400',
   },
 };
 

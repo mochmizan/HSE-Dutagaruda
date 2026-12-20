@@ -40,6 +40,7 @@ export interface KeadaanLokasi {
 export interface AksiSidebarDeps {
   menu: MenuAksi | null;
   setMenu: Dispatch<SetStateAction<MenuAksi | null>>;
+  setKonfirmasiHapus: Dispatch<SetStateAction<MenuAksi | null>>;
   lokasi: NilaiLokasi;
   daftarProyek: Proyek[];
   perusahaanId: string | null | undefined;
@@ -62,6 +63,7 @@ export function buatAksiSidebar(deps: AksiSidebarDeps) {
   const {
     menu,
     setMenu,
+    setKonfirmasiHapus,
     lokasi,
     daftarProyek,
     perusahaanId,
@@ -107,12 +109,18 @@ export function buatAksiSidebar(deps: AksiSidebarDeps) {
     setMenu(null);
   };
 
-  // Dideklarasikan sebelum `jalankanHapus` karena handler itu menutup lokasi
-  // yang baru dihapus.
-  const jalankanHapus = () => {
+  const mintaHapus = () => {
     if (!menu) return;
     const target = menu;
     setMenu(null);
+    if (target.jenis === 'proyek' && daftarProyek.length <= 1) {
+      window.alert('Minimal satu proyek harus tersisa.');
+      return;
+    }
+    setKonfirmasiHapus(target);
+  };
+
+  const jalankanHapus = (target: MenuAksi) => {
     if (target.jenis === 'lokasi') {
       hapusLokasi.mutate(target.id, {
         onSuccess: () => {
@@ -165,6 +173,7 @@ export function buatAksiSidebar(deps: AksiSidebarDeps) {
     simpanProyekBaru,
     simpanNamaProyek,
     mulaiSunting,
+    mintaHapus,
     jalankanHapus,
     simpanLokasiBaru,
     simpanNamaSunting,

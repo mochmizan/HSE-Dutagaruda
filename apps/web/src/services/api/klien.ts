@@ -503,7 +503,8 @@ export const simpanUrutanUnitHidran = (siteId: string, ids: string[]) =>
 export const buatZona = (body: { siteId: string; name: string }) =>
   livePost<ApiZone>('/zones', body);
 
-export const hapusZona = (id: string) => liveDelete(`/zones/${id}`);
+export const hapusZona = (id: string, force = true) =>
+  liveDelete(`/zones/${id}${force ? '?force=1' : ''}`);
 
 interface ApiPerusahaan {
   id: string;
@@ -520,7 +521,8 @@ export const buatProyek = (nama: string) =>
 export const ubahProyek = (id: string, nama: string) =>
   livePatch<ApiPerusahaan>(`/projects/${id}`, { name: nama });
 
-export const hapusProyek = (id: string) => liveDelete<{ ok: boolean }>(`/projects/${id}`);
+export const hapusProyek = (id: string, force = true) =>
+  liveDelete<{ ok: boolean }>(`/projects/${id}${force ? '?force=1' : ''}`);
 
 /** Proyek aktif yang dicatat server; bertahan lintas sesi dan peramban. */
 export const ambilProyekAktif = () =>
@@ -529,7 +531,8 @@ export const ambilProyekAktif = () =>
 export const rekamProyekAktif = (organizationId: string) =>
   livePost<{ organizationId: string }>('/projects/aktif', { organizationId });
 
-export const hapusLokasi = (id: string) => liveDelete<{ ok: boolean }>(`/sites/${id}`);
+export const hapusLokasi = (id: string, force = true) =>
+  liveDelete<{ ok: boolean }>(`/sites/${id}${force ? '?force=1' : ''}`);
 
 export const buatKotakP3k = (body: { siteId: string; name: string }) =>
   livePost<ApiP3kBox>('/p3k-boxes', body);
@@ -662,7 +665,8 @@ export type ApiTrashEntityType =
   | 'hydrant_inspection'
   | 'p3k_inspection'
   | 'patrol_finding'
-  | 'zone';
+  | 'zone'
+  | 'site';
 
 export interface ApiItemSampah {
   id: string;

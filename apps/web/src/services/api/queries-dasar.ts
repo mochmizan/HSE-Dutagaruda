@@ -93,7 +93,7 @@ export async function hapusZonaBilaKosong(
   );
   if (sisaHidran || sisaApar) return;
   try {
-    await k.hapusZona(zoneId);
+    await k.hapusZona(zoneId, false);
   } catch {
     /* abaikan: zona masih beranak di server (cache basi) atau sudah hilang */
   }

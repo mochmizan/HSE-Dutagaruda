@@ -168,22 +168,51 @@ const fakeDbOps = {
     },
   }),
   delete: (table: unknown) => ({
-    where: async (expr: unknown) => {
-      const store = getStore(table);
-      const filters = extractFilters(expr);
-      for (const [key, row] of store.entries()) {
-        if (matchRow(row, filters)) {
-          store.delete(key);
+    where: (expr: unknown) => {
+      let executed: Row[] | null = null;
+      const runOnce = () => {
+        if (executed !== null) return executed;
+        const store = getStore(table);
+        const filters = extractFilters(expr);
+        const removed: Row[] = [];
+        for (const [key, row] of store.entries()) {
+          if (matchRow(row, filters)) {
+            removed.push(row);
+            store.delete(key);
+          }
         }
-      }
+        executed = removed;
+        return removed;
+      };
+      return {
+        returning: async () => runOnce(),
+        then: (resolve: (v: void) => void, reject: (e: unknown) => void) =>
+          Promise.resolve()
+            .then(() => {
+              runOnce();
+            })
+            .then(resolve, reject),
+      };
     },
   }),
 };
 
 const fakeDb = {
   ...fakeDbOps,
-  transaction: async <T>(fn: (tx: typeof fakeDbOps) => Promise<T>): Promise<T> =>
-    fn(fakeDbOps),
+  transaction: async <T>(fn: (tx: typeof fakeDbOps) => Promise<T>): Promise<T> => {
+    const snapshot = new Map<unknown, Map<string, Row>>();
+    for (const [t, m] of tables.entries()) {
+      snapshot.set(t, new Map(m));
+    }
+    try {
+      return await fn(fakeDbOps);
+    } catch (err) {
+      for (const [t, m] of snapshot.entries()) {
+        tables.set(t, m);
+      }
+      throw err;
+    }
+  },
 };
 
 mock.module("../db/client.js", () => ({ db: fakeDb }));
