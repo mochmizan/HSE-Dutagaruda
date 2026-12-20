@@ -426,8 +426,6 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
           else if (rep.category === 'SAFETY_PATROL') setCurrentView('patrol');
         }}
       />
-
-      {import.meta.env.DEV && <Agentation endpoint="http://localhost:4747" />}
     </div>
   );
 }
@@ -508,6 +506,14 @@ export function App() {
     });
   };
 
+  const agentationToolbar = (
+    <Agentation
+      endpoint={import.meta.env.DEV ? 'http://localhost:4747' : undefined}
+      appName="HSE Dutagaruda"
+      className="agentation-toolbar no-print"
+    />
+  );
+
   if (sesi.isPending) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-main)] text-[var(--muted)] gap-2 text-xs">
@@ -518,7 +524,12 @@ export function App() {
   }
 
   if (!sesi.data) {
-    return <LoginScreen />;
+    return (
+      <>
+        <LoginScreen />
+        {agentationToolbar}
+      </>
+    );
   }
 
   return (
@@ -528,6 +539,7 @@ export function App() {
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
       />
+      {agentationToolbar}
     </PenyediaLokasi>
   );
 }
