@@ -49,3 +49,21 @@ export const requireSession = createMiddleware<{
 export function companyId(c: { get(key: string): SessionUser }): string {
   return (c.get("user") as SessionUser).companyId;
 }
+
+export const SUPERVISOR_ROLES = new Set(["owner", "admin", "supervisor"]);
+
+export function isSupervisorRole(role: string): boolean {
+  return SUPERVISOR_ROLES.has(role);
+}
+
+export const requireSupervisor = createMiddleware<{
+  Variables: { user: SessionUser };
+}>(async (c, next) => {
+  const user = c.get("user");
+  if (!user || !isSupervisorRole(user.role)) {
+    throw new HTTPException(403, {
+      message: "Hanya supervisor yang dapat mengelola SOP.",
+    });
+  }
+  await next();
+});

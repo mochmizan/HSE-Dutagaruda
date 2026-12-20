@@ -24,7 +24,8 @@ type AppView =
   | 'patrol-cetak'
   | 'patrol-kebersihan'
   | 'patrol-kebersihan-cetak'
-  | 'trash';
+  | 'trash'
+  | 'sop';
 
 function ambilParamCetak(nama: string): string | null {
   try {
@@ -125,6 +126,9 @@ const PatrolPrintPreview = lazy(() =>
 const TrashPage = lazy(() =>
   import('@/features/trash').then((m) => ({ default: m.TrashPage }))
 );
+const SopViewerPage = lazy(() =>
+  import('@/features/sop').then((m) => ({ default: m.SopViewerPage }))
+);
 
 function bersihkanQueryCetak() {
   try {
@@ -165,6 +169,7 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<InspectionCategory | 'ALL'>('ALL');
   const [calendarSiteFilter, setCalendarSiteFilter] = useState<string>('');
+  const [selectedSopFileId, setSelectedSopFileId] = useState<string | null>(null);
 
   const [detailReport, setDetailReport] = useState<InspectionReport | null>(null);
   const [bukaSunting, setBukaSunting] = useState<{ kategori: string | null; refId: string } | null>(
@@ -218,8 +223,20 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
     <div className="flex h-screen w-screen bg-[var(--bg-main)] text-[var(--primary)] overflow-hidden font-sans select-none">
       {/* 1. Left: Notion-Kit Sidebar */}
       <HseSidebar
-        activeCategoryFilter={activeCategoryFilter}
-        onSelectCategoryFilter={setActiveCategoryFilter}
+        isSupervisor={sesiData.isSupervisor}
+        selectedSopFileId={selectedSopFileId}
+        onSelectSopFile={(fileId) => {
+          setSelectedSopFileId(fileId);
+          setCurrentView('sop');
+        }}
+        onSopFileDeleted={(deletedId) => {
+          if (selectedSopFileId === deletedId) setSelectedSopFileId(null);
+        }}
+        onSopCategoryDeleted={(fileIds) => {
+          if (selectedSopFileId && fileIds.includes(selectedSopFileId)) {
+            setSelectedSopFileId(null);
+          }
+        }}
         isDarkMode={isDarkMode}
         onToggleTheme={onToggleTheme}
         currentView={sidebarActiveView}
@@ -401,6 +418,16 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
           <TrashPage
             isCollapsed={isCollapsed}
             onToggleCollapsed={toggleCollapsed}
+          />
+        </Suspense>
+      ) : currentView === 'sop' ? (
+        <Suspense fallback={<HalamanMemuat />}>
+          <SopViewerPage
+            fileId={selectedSopFileId}
+            isSupervisor={sesiData.isSupervisor}
+            isCollapsed={isCollapsed}
+            onToggleCollapsed={toggleCollapsed}
+            onDeleted={() => setSelectedSopFileId(null)}
           />
         </Suspense>
       ) : (

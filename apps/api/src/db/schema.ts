@@ -537,3 +537,48 @@ export const trashItems = pgTable(
   },
   (t) => [index("trash_items_company_deleted_idx").on(t.companyId, t.deletedAt)],
 );
+
+export const sopCategories = pgTable(
+  "sop_categories",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id),
+    name: text("name").notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdBy: text("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("sop_categories_company_id_idx").on(t.companyId)],
+);
+
+export const sopFiles = pgTable(
+  "sop_files",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => sopCategories.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    fileName: text("file_name").notNull(),
+    fileType: text("file_type").notNull(),
+    mime: text("mime").notNull(),
+    s3Key: text("s3_key").notNull(),
+    bytes: integer("bytes").notNull(),
+    sha256: text("sha256").notNull(),
+    uploadedBy: text("uploaded_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("sop_files_company_id_idx").on(t.companyId),
+    index("sop_files_category_id_idx").on(t.categoryId),
+  ],
+);

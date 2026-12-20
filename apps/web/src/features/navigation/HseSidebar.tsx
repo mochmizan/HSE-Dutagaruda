@@ -1,24 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
-import { InspectionCategory } from '../../types/hse';
 import { useKonteksLokasi } from '../konteksLokasi';
 import { useBuatProyek, useDaftarProyek, useHapusProyek, usePindahProyek, useSesi, useUbahProyek } from '../auth/sesi';
 import { useBuatLokasi, useHapusLokasi, useUbahLokasi, useUnitHidran, useUnitApar, useKotakP3k } from '@/services/api/queries';
 import { buatAksiSidebar } from './aksiSidebar';
 import { MenuKonteks } from './MenuKonteks';
-import { SidebarFilter } from './SidebarFilter';
 import { SidebarLokasi } from './SidebarLokasi';
 import { SidebarNavigasi } from './SidebarNavigasi';
 import { SidebarPengguna } from './SidebarPengguna';
 import { SidebarProyek } from './SidebarProyek';
+import { SidebarSop } from './SidebarSop';
 import { TombolPerluas } from './TombolPerluas';
 import type { MenuAksi, ViewHalaman } from './sidebarTypes';
 
 export { TombolPerluas };
 
 interface HseSidebarProps {
-  activeCategoryFilter: InspectionCategory | 'ALL';
-  onSelectCategoryFilter: (cat: InspectionCategory | 'ALL') => void;
+  isSupervisor: boolean;
+  selectedSopFileId: string | null;
+  onSelectSopFile: (fileId: string) => void;
+  onSopFileDeleted?: (deletedId: string) => void;
+  onSopCategoryDeleted?: (categoryFileIds: string[]) => void;
   isDarkMode: boolean;
   onToggleTheme: (e?: React.MouseEvent) => void;
   currentView?: ViewHalaman;
@@ -31,8 +33,11 @@ interface HseSidebarProps {
 }
 
 export const HseSidebar: React.FC<HseSidebarProps> = ({
-  activeCategoryFilter,
-  onSelectCategoryFilter,
+  isSupervisor,
+  selectedSopFileId,
+  onSelectSopFile,
+  onSopFileDeleted,
+  onSopCategoryDeleted,
   isDarkMode,
   onToggleTheme,
   currentView = 'dashboard',
@@ -161,7 +166,7 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
 
   return (
     <aside className="w-64 h-screen border-r border-[var(--border)] bg-[var(--bg-sidebar)] flex flex-col justify-between select-none flex-shrink-0 z-30 transition-[width] duration-200 ease-[var(--ease-out)] font-sans">
-      <div className="flex flex-col">
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
         <SidebarProyek
           namaProyek={lokasi.namaProyek}
           onToggleCollapsed={onToggleCollapsed}
@@ -190,9 +195,13 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
           onSimpanBaru={simpanLokasiBaru}
         />
 
-        <SidebarFilter
-          activeCategoryFilter={activeCategoryFilter}
-          onSelectCategoryFilter={onSelectCategoryFilter}
+        <SidebarSop
+          isSupervisor={isSupervisor}
+          isActiveView={currentView === 'sop'}
+          selectedFileId={selectedSopFileId}
+          onSelectFile={onSelectSopFile}
+          onFileDeleted={onSopFileDeleted}
+          onCategoryDeleted={onSopCategoryDeleted}
         />
       </div>
 

@@ -1,7 +1,7 @@
 import { hashPassword } from "better-auth/crypto";
 import { createId } from "@paralleldrive/cuid2";
 import { getStandardP3kItemsForType } from "@viaannn/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "./client.js";
 import { account, member, organization, user } from "./auth-schema.js";
 import {
@@ -24,6 +24,7 @@ import {
 const COMPANY_ID = "seed-perusahaan-1";
 const SITE_ID = "seed-lokasi-1";
 const USER_ID = "seed-pengawas-1";
+const STAFF_USER_ID = "seed-staf-1";
 
 const existingCompany = await db
   .select({ id: companies.id })
@@ -120,7 +121,7 @@ if (existingUser.length === 0) {
     id: "seed-anggota-1",
     organizationId: COMPANY_ID,
     userId: USER_ID,
-    role: "inspector",
+    role: "supervisor",
     createdAt: new Date(),
   });
 
@@ -133,6 +134,17 @@ if (existingUser.length === 0) {
     createdAt: new Date(),
     updatedAt: new Date(),
   });
+} else {
+  await db
+    .update(member)
+    .set({ role: "supervisor" })
+    .where(
+      and(
+        eq(member.userId, USER_ID),
+        eq(member.organizationId, COMPANY_ID),
+        eq(member.role, "inspector"),
+      ),
+    );
 }
 
 const existingPref = await db
@@ -143,6 +155,52 @@ const existingPref = await db
 if (existingPref.length === 0) {
   await db.insert(projectPreferences).values({
     userId: USER_ID,
+    projectId: COMPANY_ID,
+  });
+}
+
+const existingStaff = await db
+  .select({ id: user.id })
+  .from(user)
+  .where(eq(user.id, STAFF_USER_ID))
+  .limit(1);
+if (existingStaff.length === 0) {
+  await db.insert(user).values({
+    id: STAFF_USER_ID,
+    name: "Staf Lapangan",
+    email: "staf@contoh.id",
+    emailVerified: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  await db.insert(member).values({
+    id: "seed-anggota-staf-1",
+    organizationId: COMPANY_ID,
+    userId: STAFF_USER_ID,
+    role: "member",
+    createdAt: new Date(),
+  });
+
+  await db.insert(account).values({
+    id: createId(),
+    accountId: STAFF_USER_ID,
+    providerId: "credential",
+    userId: STAFF_USER_ID,
+    password: await hashPassword("Staf123"),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+}
+
+const existingStaffPref = await db
+  .select({ userId: projectPreferences.userId })
+  .from(projectPreferences)
+  .where(eq(projectPreferences.userId, STAFF_USER_ID))
+  .limit(1);
+if (existingStaffPref.length === 0) {
+  await db.insert(projectPreferences).values({
+    userId: STAFF_USER_ID,
     projectId: COMPANY_ID,
   });
 }

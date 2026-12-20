@@ -14,4 +14,5 @@ export * from './queries-foto';
 export * from './queries-peta';
 export * from './queries-patroli';
 export * from './queries-trash';
+export * from './queries-sop';
 export * from './pemetaan';

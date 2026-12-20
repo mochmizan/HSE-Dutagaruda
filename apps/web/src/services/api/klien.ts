@@ -687,3 +687,44 @@ export const pulihkanSampah = (id: string) =>
 
 export const hapusPermanenSampah = (id: string) =>
   liveDelete<{ ok: boolean }>(`/trash/${id}`);
+
+// ── Dokumen SOP (/api/sop) ──
+
+export interface ApiSopFile {
+  id: string;
+  categoryId: string;
+  title: string;
+  fileName: string;
+  fileType: 'pdf' | 'xlsx';
+  mime: string;
+  bytes: number;
+  uploadedBy: string | null;
+  createdAt: string;
+}
+
+export interface ApiSopCategory {
+  id: string;
+  name: string;
+  sortOrder: number;
+  createdAt: string;
+  files: ApiSopFile[];
+}
+
+export const ambilKategoriSop = () => liveGet<{ items: ApiSopCategory[] }>('/sop/categories');
+
+export const buatKategoriSop = (name: string) =>
+  livePost<ApiSopCategory>('/sop/categories', { name });
+
+export const hapusKategoriSop = (id: string) =>
+  liveDelete<{ ok: boolean }>(`/sop/categories/${id}`);
+
+export const unggahBerkasSop = (categoryId: string, file: File, title?: string) => {
+  const form = new FormData();
+  form.append('file', file);
+  if (title?.trim()) form.append('title', title.trim());
+  return livePostForm<ApiSopFile>(`/sop/categories/${categoryId}/files`, form);
+};
+
+export const hapusBerkasSop = (id: string) => liveDelete<{ ok: boolean }>(`/sop/files/${id}`);
+
+export const urlKontenSop = (id: string) => `/api/sop/files/${encodeURIComponent(id)}/content`;

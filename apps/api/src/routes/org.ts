@@ -23,6 +23,8 @@ import {
   safetyPatrolFindings,
   safetyPatrolReports,
   sites,
+  sopCategories,
+  sopFiles,
   trashItems,
   zones,
 } from "../db/schema.js";
@@ -266,12 +268,19 @@ export const projectsApp = new Hono()
           .select({ payload: trashItems.payload })
           .from(trashItems)
           .where(eq(trashItems.companyId, id));
+        const companySopFiles = await tx
+          .select({ s3Key: sopFiles.s3Key })
+          .from(sopFiles)
+          .where(eq(sopFiles.companyId, id));
 
         for (const r of companyPhotos) if (r.s3Key) s3Keys.push(r.s3Key);
         for (const r of companyFindings) if (r.s3Key) s3Keys.push(r.s3Key);
         for (const r of companyMaps) if (r.s3Key) s3Keys.push(r.s3Key);
         for (const r of companyTrash) s3Keys.push(...collectS3Keys(r.payload));
+        for (const r of companySopFiles) if (r.s3Key) s3Keys.push(r.s3Key);
 
+        await tx.delete(sopFiles).where(eq(sopFiles.companyId, id));
+        await tx.delete(sopCategories).where(eq(sopCategories.companyId, id));
         await tx.delete(photos).where(eq(photos.companyId, id));
         await tx.delete(hydrantInspections).where(eq(hydrantInspections.companyId, id));
         await tx.delete(aparInspections).where(eq(aparInspections.companyId, id));

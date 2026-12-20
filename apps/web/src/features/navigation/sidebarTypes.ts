@@ -8,7 +8,8 @@ export type ViewHalaman =
   | 'p3k'
   | 'patrol'
   | 'patrol-kebersihan'
-  | 'trash';
+  | 'trash'
+  | 'sop';
 
 /** Menu konteks klik-kanan untuk ganti nama / hapus proyek maupun lokasi. */
 export interface MenuAksi {

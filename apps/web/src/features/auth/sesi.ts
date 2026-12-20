@@ -15,11 +15,17 @@ export interface SesiPengguna {
   nama: string;
   perusahaanId: string | null;
   peran: string | null;
+  isSupervisor: boolean;
 }
 
 interface SesiMentah {
   user?: { id?: string; email?: string; name?: string } | null;
   session?: { activeOrganizationId?: string | null } | null;
+}
+
+interface ResponsMe {
+  role?: string | null;
+  isSupervisor?: boolean;
 }
 
 function petakanSesi(masuk: SesiMentah | null): SesiPengguna | null {
@@ -30,6 +36,7 @@ function petakanSesi(masuk: SesiMentah | null): SesiPengguna | null {
     nama: String(masuk.user.name ?? masuk.user.email ?? 'Pengawas'),
     perusahaanId: masuk.session?.activeOrganizationId ?? null,
     peran: null,
+    isSupervisor: false,
   };
 }
 
@@ -37,7 +44,16 @@ async function ambilSesi(): Promise<SesiPengguna | null> {
   try {
     const mentah = await liveGet<SesiMentah | null>('/auth/get-session');
     if (!mentah || !mentah.user) return null;
-    return petakanSesi(mentah);
+    const sesi = petakanSesi(mentah);
+    if (!sesi) return null;
+    try {
+      const me = await liveGet<ResponsMe>('/me');
+      sesi.peran = me?.role ?? null;
+      sesi.isSupervisor = Boolean(me?.isSupervisor);
+    } catch {
+      /* sesi tetap valid meski /me belum memiliki organisasi aktif */
+    }
+    return sesi;
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return null;
     throw err;

@@ -3,6 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "./auth/config.js";
+import { isSupervisorRole, requireSession } from "./auth/middleware.js";
 import { aparInspectionsApp, hydrantInspectionsApp, p3kInspectionsApp } from "./routes/inspections.js";
 import { clientsApp, companiesApp, proyekAktifApp, projectsApp, sitesApp, zonesApp } from "./routes/org.js";
 import { patrolApp } from "./routes/patrol.js";
@@ -13,6 +14,7 @@ import { photosApp, uploadsApp } from "./routes/uploads.js";
 import { petaApp } from "./routes/peta.js";
 import { exportsApp, pdfJobsApp } from "./routes/exports.js";
 import { trashApp } from "./routes/trash.js";
+import { sopApp } from "./routes/sop.js";
 
 const ASAL_CORS = (process.env.CORS_ORIGIN ?? "")
   .split(",")
@@ -47,6 +49,17 @@ export const app = new Hono()
     );
   })
   .get("/api/health", (c) => c.json({ status: "ok", service: "viaannn-api" }))
+  .get("/api/me", requireSession, (c) => {
+    const user = c.get("user");
+    return c.json({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      companyId: user.companyId,
+      role: user.role,
+      isSupervisor: isSupervisorRole(user.role),
+    });
+  })
   .on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw))
   .route("/api/clients", clientsApp)
   .route("/api/companies", companiesApp)
@@ -71,7 +84,8 @@ export const app = new Hono()
   .route("/api/project-maps", petaApp)
   .route("/api/export", exportsApp)
   .route("/api/pdf-jobs", pdfJobsApp)
-  .route("/api/trash", trashApp);
+  .route("/api/trash", trashApp)
+  .route("/api/sop", sopApp);
 
 export type AppType = typeof app;
 
