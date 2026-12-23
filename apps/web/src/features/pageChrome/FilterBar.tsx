@@ -19,10 +19,10 @@ interface FilterBarProps {
 }
 
 const KELAS_TAB = (aktif: boolean) =>
-  `py-1.5 px-3 rounded-[4px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+  `h-7 px-3 rounded-[5px] transition-colors cursor-pointer flex items-center gap-1.5 ${
     aktif
-      ? 'bg-white dark:bg-[var(--bg-hover)] text-[var(--primary)] font-semibold shadow-xs'
-      : 'text-[var(--secondary)] hover:text-[var(--primary)]'
+      ? 'tactile-pill-active text-[var(--primary)] font-semibold'
+      : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
   }`;
 
 /**
@@ -43,11 +43,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   viewMode,
   onViewMode,
 }) => (
-  <div className="no-print flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-[var(--border)]">
-    <div className="flex items-center gap-1 bg-[var(--bg-sidebar)] p-0.5 rounded-[5px] border border-[var(--border)] text-xs flex-wrap">
+  <div className="no-print flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 pb-3.5 mb-4 border-b border-[var(--border)]">
+    <div className="flex items-center gap-0.5 tactile-well p-0.5 rounded-[7px] text-xs flex-wrap">
       <button type="button" onClick={() => onFilterTab('ALL')} className={KELAS_TAB(filterTab === 'ALL')}>
         <span>Total Unit</span>
-        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full tabular-nums bg-[var(--bg-hover)] text-[var(--muted)]">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 leading-none rounded-full tabular-nums bg-[var(--bg-hover)] text-[var(--secondary)]">
           {total}
         </span>
       </button>
@@ -58,7 +58,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         className={KELAS_TAB(filterTab === 'COMPLETED')}
       >
         <span>Selesai Diperiksa</span>
-        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full tabular-nums bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 leading-none rounded-full tabular-nums bg-emerald-500/14 text-emerald-700 dark:text-emerald-400">
           {completed}
         </span>
       </button>
@@ -68,24 +68,25 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <select
         value={zoneFilter}
         onChange={(e) => onZoneFilter(e.target.value)}
-        className="text-xs px-2.5 py-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-[#2f80ed]"
+        aria-label="Filter zona"
+        className="h-8 text-xs font-medium px-2.5 rounded-[6px] tactile-well text-[var(--primary)] focus:outline-none focus:border-[#2f80ed] cursor-pointer"
       >
-        <option value="ALL">Semua Zona ({zona.length})</option>
+        <option value="ALL" className="bg-[var(--bg-elevated)] text-[var(--primary)]">Semua Zona ({zona.length})</option>
         {zona.map((z) => (
-          <option key={z} value={z}>
+          <option key={z} value={z} className="bg-[var(--bg-elevated)] text-[var(--primary)]">
             {z}
           </option>
         ))}
       </select>
 
-      <div className="relative min-w-[170px] flex-1 sm:flex-initial">
-        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+      <div className="relative min-w-[180px] flex-1 sm:flex-initial">
+        <Search size={13} strokeWidth={1.75} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
         <input
           type="text"
-          placeholder="Cari unit atau zona..."
+          placeholder="Cari unit atau zona…"
           value={searchQuery}
           onChange={(e) => onSearchQuery(e.target.value)}
-          className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed]"
+          className="w-full h-8 pl-8 pr-2.5 text-xs tactile-well rounded-[6px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2f80ed] transition-colors"
         />
       </div>
 

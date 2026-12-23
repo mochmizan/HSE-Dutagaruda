@@ -79,8 +79,8 @@ interface AparTableProps {
  * - Kolom Status Standar menampilkan status utama tebal + daftar catatan komponen/catatan/rekomendasi.
  */
 export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah }) => (
-  <div className="overflow-x-auto rounded-[6px] border border-[var(--border)] bg-[var(--bg-main)] shadow-2xs">
-    <table className="table-fixed w-full text-center border-collapse text-xs [&_th]:border [&_th]:border-[var(--border)] [&_td]:border [&_td]:border-[var(--border)]">
+  <div className="overflow-x-auto tactile-card">
+    <table className="table-fixed w-full text-center border-collapse text-xs [&_th]:border-b [&_th]:border-[var(--border)] [&_td]:border-b [&_td]:border-[var(--border)]">
       <colgroup>
         <col style={{ width: 60 }} />
         <col style={{ width: 78 }} />
@@ -126,12 +126,12 @@ export const AparTable: React.FC<AparTableProps> = ({ units, onBuka, onPindah })
               title="Klik baris untuk melihat detail atau memperbarui hasil inspeksi"
               className={`transition-colors cursor-pointer ${
                 tidakStandar
-                  ? 'bg-gradient-to-r from-[#eb5757]/[0.12] via-[#eb5757]/[0.06] to-[#eb5757]/[0.02] dark:from-[#eb5757]/[0.18] dark:via-[#eb5757]/[0.09] dark:to-[#eb5757]/[0.04] hover:from-[#eb5757]/[0.18] hover:to-[#eb5757]/[0.08]'
+                  ? 'border-l-[3px] border-l-[#eb5757] bg-[#eb5757]/[0.04] dark:bg-[#eb5757]/[0.07] hover:bg-[#eb5757]/[0.08] dark:hover:bg-[#eb5757]/[0.12]'
                   : denganCatatan
-                  ? 'bg-gradient-to-r from-amber-500/[0.15] via-amber-500/[0.08] to-amber-500/[0.02] dark:from-amber-500/[0.22] dark:via-amber-500/[0.11] dark:to-amber-500/[0.04] hover:from-amber-500/[0.22] hover:to-amber-500/[0.10]'
+                  ? 'border-l-[3px] border-l-amber-500 bg-amber-500/[0.04] dark:bg-amber-500/[0.07] hover:bg-amber-500/[0.08] dark:hover:bg-amber-500/[0.12]'
                   : standar
-                  ? 'bg-gradient-to-r from-emerald-500/[0.12] via-emerald-500/[0.06] to-emerald-500/[0.02] dark:from-emerald-500/[0.18] dark:via-emerald-500/[0.09] dark:to-emerald-500/[0.04] hover:from-emerald-500/[0.18] hover:to-emerald-500/[0.08]'
-                  : 'hover:bg-[var(--bg-hover)]/60'
+                  ? 'border-l-[3px] border-l-emerald-500 hover:bg-[var(--bg-hover)]'
+                  : 'hover:bg-[var(--bg-hover)]'
               }`}
             >
               <td className="py-2.5 px-3 text-center align-middle font-mono text-[var(--muted)] tabular-nums">

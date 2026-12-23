@@ -59,25 +59,25 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
       />
 
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-xl bg-[var(--bg-modal)] text-[var(--primary)] border border-[var(--border)] rounded-[8px] shadow-[var(--shadow-popover)] overflow-hidden flex flex-col z-10 emil-modal select-none max-h-[90vh]"
+        className="relative w-full max-w-xl bg-[var(--bg-modal)] text-[var(--primary)] rounded-[12px] shadow-[var(--shadow-popover)] overflow-hidden flex flex-col z-10 emil-modal select-none max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--bg-sidebar)]/50">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)] bg-[var(--bg-modal)]">
+          <div className="flex items-center gap-2 min-w-0">
             <span
               style={{
                 backgroundColor: meta.bgTint,
                 color: meta.colorHex,
                 borderColor: meta.borderTint,
               }}
-              className="px-2 py-0.5 border rounded-[3px] text-xs font-semibold flex items-center gap-1"
+              className="px-2 py-0.5 border rounded-[5px] text-xs font-semibold flex items-center gap-1 flex-shrink-0"
             >
               <span>{meta.icon}</span>
               <span>{meta.label}</span>
@@ -92,14 +92,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable"
+            className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors flex-shrink-0"
           >
-            <X size={15} strokeWidth={2} />
+            <X size={15} strokeWidth={1.75} />
           </button>
         </div>
 
         <div className="p-4 overflow-y-auto space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-2 p-2.5 bg-[var(--bg-sidebar)]/40 rounded-[5px] border border-[var(--border)]">
+          <div className="grid grid-cols-2 gap-2.5 p-3 tactile-well rounded-[8px]">
             <div className="flex items-center gap-1.5 text-[var(--secondary)]">
               <Calendar size={13} />
               <span className="text-[var(--primary)] font-mono tabular-nums">{dateFormatted}</span>
@@ -242,7 +242,14 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-[var(--border)] bg-[var(--bg-sidebar)]/50">
+        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--bg-sidebar)]/40">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 px-3 text-xs font-medium rounded-[6px] tactile-btn text-[var(--primary)] cursor-pointer pressable"
+          >
+            Tutup
+          </button>
           {!report.id.startsWith('rep-') ? (
             <button
               type="button"
@@ -254,10 +261,10 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                 }
               }}
               title="Sunting laporan ini"
-              className="flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-[4px] cursor-pointer pressable shadow-2xs bg-[#eb5757] hover:bg-[#d94444] text-white"
+              className="h-8 flex items-center gap-1.5 px-3.5 text-xs font-semibold rounded-[6px] cursor-pointer pressable shadow-[var(--shadow-button)] bg-[#2f80ed] hover:bg-[#256fd4] text-white"
             >
               <Edit3 size={12} strokeWidth={2} />
-              <span>Edit</span>
+              <span>Sunting</span>
             </button>
           ) : null}
         </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ChevronDown, ChevronsLeft, Plus } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronsLeft, Plus, ShieldCheck } from 'lucide-react';
 import type { Proyek } from '../auth/sesi';
 import type { KeadaanProyek } from './aksiSidebar';
 import type { MenuAksi } from './sidebarTypes';
@@ -40,9 +40,9 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
       onClick={onToggleCollapsed}
       title="Ciutkan bilah samping"
       aria-label="Ciutkan bilah samping"
-      className="w-6 h-6 mt-1 rounded-[3px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable flex-shrink-0"
+      className="w-7 h-7 mt-0.5 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable flex-shrink-0 transition-colors"
     >
-      <ChevronsLeft size={15} />
+      <ChevronsLeft size={15} strokeWidth={1.75} />
     </button>
     <div className="flex-1 min-w-0">
       <button
@@ -50,10 +50,10 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
         onClick={() => keadaan.setTerbuka((v) => !v)}
         title="Ganti proyek"
         aria-label="Ganti proyek"
-        className="w-full flex items-center gap-2 px-1 py-1 rounded-[4px] hover:bg-[var(--bg-hover)] cursor-pointer pressable-subtle"
+        className="w-full h-8 flex items-center gap-2 px-1.5 rounded-[6px] hover:bg-[var(--bg-hover)] cursor-pointer pressable-subtle transition-colors"
       >
-        <div className="w-7 h-7 rounded-[4px] bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 flex items-center justify-center text-sm font-bold flex-shrink-0">
-          🛡️
+        <div className="w-6 h-6 rounded-[5px] bg-[#eb5757]/12 text-[#eb5757] border border-[#eb5757]/25 flex items-center justify-center flex-shrink-0">
+          <ShieldCheck size={14} strokeWidth={2} />
         </div>
         <div className="flex-1 min-w-0 text-left">
           <div className="text-sm font-semibold text-[var(--primary)] truncate leading-tight">
@@ -62,7 +62,8 @@ export const SidebarProyek: React.FC<SidebarProyekProps> = ({
         </div>
         <ChevronDown
           size={14}
-          className={`text-[var(--icon-secondary)] flex-shrink-0 transition-transform ${keadaan.terbuka ? '' : '-rotate-90'}`}
+          strokeWidth={1.75}
+          className={`text-[var(--icon-secondary)] flex-shrink-0 transition-transform duration-200 ease-[var(--ease-out)] ${keadaan.terbuka ? '' : '-rotate-90'}`}
         />
       </button>
       {keadaan.terbuka && (

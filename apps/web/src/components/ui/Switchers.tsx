@@ -14,13 +14,13 @@ interface ViewToggleProps {
  *  (identik tab filter, plus `dark:bg-[var(--bg-hover)]` agar kontras
  *  di mode gelap). Dipakai Hydrant & APAR. */
 export const ViewToggle: React.FC<ViewToggleProps> = ({ value, onChange }) => {
-  const base = 'p-1.5 rounded-[4px] flex items-center gap-1 cursor-pointer pressable transition-colors';
+  const base = 'h-7 px-2 rounded-[5px] flex items-center gap-1.5 cursor-pointer pressable transition-colors';
   const opsi: { key: ViewMode; judul: string; title: string; Ikon: React.FC<{ size?: number }> }[] = [
     { key: 'TABLE', judul: 'Tabel', title: 'Tampilan Tabel (mudah dicetak / ekspor)', Ikon: TableIcon },
     { key: 'CARDS', judul: 'Kartu', title: 'Tampilan Kartu', Ikon: LayoutGrid },
   ];
   return (
-    <div className="flex items-center bg-[var(--bg-sidebar)] p-0.5 rounded-[5px] border border-[var(--border)] text-xs">
+    <div className="flex items-center gap-0.5 tactile-well p-0.5 rounded-[7px] text-xs">
       {opsi.map(({ key, judul, title, Ikon }) => (
         <button
           key={key}
@@ -30,12 +30,12 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({ value, onChange }) => {
           aria-pressed={value === key}
           className={`${base} ${
             value === key
-              ? 'bg-white dark:bg-[var(--bg-hover)] text-[var(--primary)] font-semibold shadow-xs'
-              : 'text-[var(--secondary)] hover:text-[var(--primary)]'
+              ? 'tactile-pill-active text-[var(--primary)] font-semibold'
+              : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
           }`}
         >
           <Ikon size={14} />
-          <span className="hidden sm:inline text-[11px]">{judul}</span>
+          <span className="hidden sm:inline text-xs">{judul}</span>
         </button>
       ))}
     </div>
@@ -51,14 +51,15 @@ interface MonthSwitcherProps {
 }
 
 export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({ value, accent, onChange, formatValue }) => (
-  <div className="flex items-center bg-[var(--bg-sidebar)] border border-[var(--border)] rounded-[5px] p-0.5 shadow-2xs">
+  <div className="h-8 flex items-center tactile-well rounded-[7px] p-0.5">
     <button
       type="button"
       onClick={() => onChange(new Date(value.getFullYear(), value.getMonth() - 1, 1))}
       title="Bulan Sebelumnya"
-      className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
+      aria-label="Bulan Sebelumnya"
+      className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-elevated)] cursor-pointer pressable transition-colors"
     >
-      <ChevronLeft size={13} />
+      <ChevronLeft size={14} strokeWidth={1.75} />
     </button>
     <div className="relative flex items-center">
       <select
@@ -67,13 +68,14 @@ export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({ value, accent, onC
           const [y, m] = e.target.value.split('-').map(Number);
           onChange(new Date(y, m, 1));
         }}
+        aria-label="Pilih bulan"
         style={{ color: accent }}
         className="text-xs font-semibold bg-transparent cursor-pointer py-0.5 px-2 focus:outline-none capitalize pr-5 appearance-none tabular-nums"
       >
         {Array.from({ length: 12 }, (_, m) => {
           const d = new Date(value.getFullYear(), m, 1);
           return (
-            <option key={m} value={`${value.getFullYear()}-${m}`} className="bg-[var(--bg-main)] text-[var(--primary)]">
+            <option key={m} value={`${value.getFullYear()}-${m}`} className="bg-[var(--bg-elevated)] text-[var(--primary)]">
               {formatValue ? formatValue(d) : format(d, 'MMMM yyyy', { locale: idLocale })}
             </option>
           );
@@ -85,9 +87,10 @@ export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({ value, accent, onC
       type="button"
       onClick={() => onChange(new Date(value.getFullYear(), value.getMonth() + 1, 1))}
       title="Bulan Berikutnya"
-      className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
+      aria-label="Bulan Berikutnya"
+      className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-elevated)] cursor-pointer pressable transition-colors"
     >
-      <ChevronRight size={13} />
+      <ChevronRight size={14} strokeWidth={1.75} />
     </button>
   </div>
 );
@@ -100,20 +103,20 @@ interface YearSwitcherProps {
 }
 
 /** Pengalih tahun — satu bahasa visual dengan MonthSwitcher: pil
- *  `bg-sidebar` + border + chevron 13px + teks aksen. */
+ *  `tactile-well` + chevron + teks aksen. */
 export const YearSwitcher: React.FC<YearSwitcherProps> = ({ year, onChange, accent = '#2f80ed' }) => (
-  <div className="flex items-center bg-[var(--bg-sidebar)] border border-[var(--border)] rounded-[5px] p-0.5 shadow-2xs">
+  <div className="h-8 flex items-center tactile-well rounded-[7px] p-0.5">
     <button
       type="button"
       onClick={() => onChange(String(Number(year) - 1))}
       aria-label="Tahun sebelumnya"
       title="Tahun Sebelumnya"
-      className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
+      className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-elevated)] cursor-pointer pressable transition-colors"
     >
-      <ChevronLeft size={13} />
+      <ChevronLeft size={14} strokeWidth={1.75} />
     </button>
     <span
-      className="text-xs font-semibold tabular-nums px-2 min-w-12 text-center"
+      className="text-xs font-semibold tabular-nums px-2.5 min-w-14 text-center"
       style={{ color: accent }}
     >
       {year}
@@ -123,9 +126,9 @@ export const YearSwitcher: React.FC<YearSwitcherProps> = ({ year, onChange, acce
       onClick={() => onChange(String(Number(year) + 1))}
       aria-label="Tahun berikutnya"
       title="Tahun Berikutnya"
-      className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
+      className="w-7 h-7 rounded-[5px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-elevated)] cursor-pointer pressable transition-colors"
     >
-      <ChevronRight size={13} />
+      <ChevronRight size={14} strokeWidth={1.75} />
     </button>
   </div>
 );

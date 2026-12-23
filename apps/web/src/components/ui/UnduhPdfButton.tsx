@@ -64,9 +64,9 @@ export const UnduhPdfButton: React.FC<UnduhPdfButtonProps> = ({
       type="button"
       onClick={bukaHalamanProsedurCetak}
       title={`Cetak / Simpan PDF resmi (${KATEGORI_EKSPOR_LABEL[category]})`}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] rounded-[4px] hover:bg-[var(--bg-hover)] shadow-2xs cursor-pointer pressable"
+      className="h-8 inline-flex items-center gap-1.5 px-3 text-xs font-medium tactile-btn text-[var(--primary)] rounded-[6px] cursor-pointer pressable"
     >
-      {label?.toLowerCase().includes('cetak') ? <Printer size={14} /> : <FileDown size={14} />}
+      {label?.toLowerCase().includes('cetak') ? <Printer size={14} strokeWidth={1.75} /> : <FileDown size={14} strokeWidth={1.75} />}
       <span>{teks}</span>
     </button>
   );

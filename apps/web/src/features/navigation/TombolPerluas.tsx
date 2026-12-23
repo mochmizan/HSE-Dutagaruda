@@ -8,8 +8,8 @@ export const TombolPerluas: React.FC<{ onKlik: () => void }> = ({ onKlik }) => (
     onClick={onKlik}
     title="Tampilkan bilah samping"
     aria-label="Tampilkan bilah samping"
-    className="w-6 h-6 rounded-[3px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable flex-shrink-0"
+    className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors flex-shrink-0"
   >
-    <ChevronsRight size={15} />
+    <ChevronsRight size={15} strokeWidth={1.75} />
   </button>
 );

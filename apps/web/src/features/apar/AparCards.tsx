@@ -33,14 +33,14 @@ export const AparCards: React.FC<AparCardsProps> = ({ units, onBuka, aksen }) =>
       return (
         <div
           key={unit.id}
-          className={`p-3.5 rounded-[6px] border bg-[var(--bg-main)] hover:shadow-xs transition-all flex flex-col justify-between ${
+          className={`p-3.5 tactile-card transition-shadow duration-150 ease-[var(--ease-out)] hover:shadow-[var(--shadow-popover)] flex flex-col justify-between ${
             tidakStandar
-              ? 'border-red-500/40 bg-gradient-to-r from-red-500/[0.05] to-transparent'
+              ? 'border-l-[3px] border-l-[#eb5757]'
               : denganCatatan
-              ? 'border-amber-500/45 bg-gradient-to-r from-amber-500/[0.08] to-transparent'
+              ? 'border-l-[3px] border-l-amber-500'
               : standar
-              ? 'border-emerald-500/30 bg-gradient-to-r from-emerald-500/[0.03] to-transparent'
-              : 'border-[var(--border)]'
+              ? 'border-l-[3px] border-l-emerald-500'
+              : ''
           }`}
         >
           <div>

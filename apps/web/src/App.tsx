@@ -220,7 +220,7 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
               : currentView;
 
   return (
-    <div className="flex h-screen w-screen bg-[var(--bg-main)] text-[var(--primary)] overflow-hidden font-sans select-none">
+    <div className="flex h-dvh w-screen bg-[var(--bg-ground)] text-[var(--primary)] overflow-hidden font-sans select-none">
       {/* 1. Left: Notion-Kit Sidebar */}
       <HseSidebar
         isSupervisor={sesiData.isSupervisor}
@@ -251,22 +251,22 @@ function AppIsi({ sesiData, isDarkMode, onToggleTheme }: AppIsiProps) {
       {/* 2. Main Area */}
       {currentView === 'dashboard' ? (
         <>
-          <main className="flex-1 flex flex-col h-screen overflow-y-auto px-6 py-4 bg-[var(--bg-main)]">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--border)]">
-              <div className="flex flex-col space-y-2">
+          <main className="flex-1 flex flex-col h-dvh overflow-y-auto px-6 py-5 bg-[var(--bg-ground)]">
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-[var(--border)]">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2 text-xs">
                   {isCollapsed && <TombolPerluas onKlik={toggleCollapsed} />}
-                  <span className="text-[var(--primary)] font-medium">
+                  <span className="text-[var(--secondary)] font-medium">
                     {lokasi.namaProyek}
                   </span>
-                  <span className="text-[var(--muted)]">•</span>
+                  <span className="text-[var(--muted)]">/</span>
                   <span className="text-[#2383e2] font-semibold">
                     {lokasi.siteName === 'Pabrik Utama' ? 'Kantor Pusat' : lokasi.siteName}
                   </span>
                 </div>
 
-                <h1 className="text-lg font-bold text-[var(--primary)] tracking-tight flex items-center gap-2 pt-1">
-                  <span>Dashboard Digitalisasi Inspeksi K3 — Kantor Pusat</span>
+                <h1 className="text-xl font-semibold text-[var(--primary)] tracking-tight leading-snug">
+                  Dashboard Digitalisasi Inspeksi K3 — Kantor Pusat
                 </h1>
               </div>
             </div>
@@ -543,7 +543,7 @@ export function App() {
 
   if (sesi.isPending) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-main)] text-[var(--muted)] gap-2 text-xs">
+      <div className="flex h-dvh w-screen items-center justify-center bg-[var(--bg-ground)] text-[var(--muted)] gap-2 text-xs">
         <Loader2 size={14} className="animate-spin" />
         <span>Memeriksa sesi…</span>
       </div>

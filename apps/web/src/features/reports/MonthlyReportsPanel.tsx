@@ -9,6 +9,7 @@ import {
   X,
   Target,
   Loader2,
+  Search,
 } from 'lucide-react';
 import { format, parseISO, isSameDay } from 'date-fns';
 import { InspectionReport, InspectionCategory, CATEGORY_CONFIG, OverallStatus } from '../../types/hse';
@@ -110,31 +111,31 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
   };
 
   return (
-    <aside className="w-84 h-screen border-l border-[var(--border)] bg-[var(--bg-sidebar)] flex flex-col select-none flex-shrink-0 z-20">
+    <aside className="w-84 h-dvh border-l border-[var(--border)] bg-[var(--bg-sidebar)] flex flex-col select-none flex-shrink-0 z-20">
       {/* Panel Header */}
-      <div className="p-3 border-b border-[var(--border)] space-y-2 bg-[var(--bg-sidebar)]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FileText size={15} className="text-[#2383e2]" />
-            <span className="text-sm font-semibold text-[var(--primary)] tracking-tight">
-              Daftar Laporan Bulan Ini
+      <div className="p-3.5 border-b border-[var(--border)] space-y-2.5 bg-[var(--bg-sidebar)]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <FileText size={15} strokeWidth={1.75} className="text-[#2383e2] flex-shrink-0" />
+            <span className="text-sm font-semibold text-[var(--primary)] tracking-tight truncate">
+              Laporan Bulan Ini
             </span>
           </div>
 
-          <span className="text-xs bg-[var(--bg-active)] text-[var(--muted)] font-mono font-semibold px-2 py-0.5 rounded-full tabular-nums">
-            {displayed.length} laporan
+          <span className="text-[11px] bg-[var(--bg-active)] text-[var(--secondary)] font-mono font-semibold px-2 py-0.5 rounded-full tabular-nums flex-shrink-0">
+            {displayed.length}
           </span>
         </div>
 
         {/* View mode toggle (Semua Bulan Ini vs Tanggal Terpilih) */}
-        <div className="flex items-center gap-1 bg-[var(--bg-main)] p-0.5 rounded-[4px] border border-[var(--border)] text-xs">
+        <div className="flex items-center gap-0.5 tactile-well p-0.5 rounded-[7px] text-xs">
           <button
             type="button"
             onClick={() => setFilterMode('ALL_MONTH')}
-            className={`flex-1 py-1 px-2 rounded-[3px] font-medium text-center transition-colors cursor-pointer ${
+            className={`flex-1 py-1 px-2 rounded-[5px] text-center transition-colors cursor-pointer tabular-nums ${
               filterMode === 'ALL_MONTH'
-                ? 'bg-[var(--bg-hover)] text-[var(--primary)] font-semibold shadow-xs'
-                : 'text-[var(--muted)] hover:text-[var(--primary)]'
+                ? 'tactile-pill-active text-[var(--primary)] font-semibold'
+                : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
             }`}
           >
             Semua ({categoryFiltered.length})
@@ -146,12 +147,12 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
             }}
             disabled={!selectedDate}
             title={!selectedDate ? 'Pilih tanggal pada kalender' : undefined}
-            className={`flex-1 py-1 px-2 rounded-[3px] font-medium text-center transition-colors ${
+            className={`flex-1 py-1 px-2 rounded-[5px] text-center transition-colors tabular-nums ${
               !selectedDate
                 ? 'opacity-40 cursor-not-allowed text-[var(--muted)]'
                 : filterMode === 'SELECTED_DATE'
                 ? 'bg-[#2383e2] text-white font-semibold shadow-xs cursor-pointer'
-                : 'text-[var(--muted)] hover:text-[var(--primary)] cursor-pointer'
+                : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer'
             }`}
           >
             {selectedDate ? format(selectedDate, 'd MMM', { locale: idLocale }) : 'Tanggal'} ({selectedDateReports.length})
@@ -160,13 +161,13 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
 
         {/* Selected date focus indicator bar when in ALL_MONTH mode */}
         {selectedDate && filterMode === 'ALL_MONTH' && (
-          <div className="flex items-center justify-between px-2 py-1 bg-[#2383e2]/10 border border-[#2383e2]/25 rounded-[4px] text-xs text-[#2383e2]">
-            <div className="flex items-center gap-1 min-w-0">
-              <Target size={11} className="flex-shrink-0" />
+          <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#2383e2]/10 border border-[#2383e2]/20 rounded-[6px] text-xs text-[#2383e2]">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Target size={12} className="flex-shrink-0" />
               <span className="font-medium text-xs truncate">
                 Fokus: {format(selectedDate, 'd MMMM yyyy', { locale: idLocale })}
               </span>
-              <span className="text-xs opacity-75 font-mono">
+              <span className="text-xs opacity-75 font-mono tabular-nums">
                 ({selectedDateReports.length})
               </span>
             </div>
@@ -174,16 +175,16 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterMode('SELECTED_DATE')}
-                className="text-xs underline hover:opacity-80 cursor-pointer"
+                className="text-xs font-medium underline hover:opacity-80 cursor-pointer"
               >
-                Hanya Hari Ini
+                Filter
               </button>
               <button
                 type="button"
                 onClick={onClearDateFilter}
                 title="Hapus fokus tanggal"
                 aria-label="Hapus fokus tanggal"
-                className="hover:opacity-75 cursor-pointer pressable"
+                className="p-0.5 rounded hover:bg-[#2383e2]/15 cursor-pointer pressable"
               >
                 <X size={12} />
               </button>
@@ -192,17 +193,30 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
         )}
 
         {/* Search input */}
-        <input
-          type="text"
-          placeholder="Cari kode unit, zona, atau catatan..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-2.5 py-1 text-sm bg-[var(--bg-main)] border border-[var(--border)] rounded-[4px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2]"
-        />
+        <div className="relative">
+          <Search size={13} strokeWidth={1.75} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Cari kode unit, zona, catatan…"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full h-8 pl-8 pr-7 text-xs tactile-well rounded-[6px] text-[var(--primary)] placeholder-[var(--muted)] focus:outline-none focus:border-[#2383e2] transition-colors"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[4px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+            >
+              <X size={12} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Reports Scrollable Feed */}
-      <div className="flex-1 overflow-y-auto p-2.5 space-y-2 divide-y divide-[var(--border)]/40">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
         {displayed.length === 0 ? (
           <div className="py-12 px-4 text-center text-xs text-[var(--muted)]">
             {sedangMemuat && reports.length === 0 ? (
@@ -244,13 +258,13 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
                   reportItemRefs.current[report.id] = el;
                 }}
                 onClick={() => onOpenReportDetail(report)}
-                className="pt-2 first:pt-0 group cursor-pointer"
+                className="group cursor-pointer"
               >
                 <div
-                  className={`p-2.5 rounded-[5px] bg-[var(--bg-main)] border transition-all space-y-2 pressable-subtle ${
+                  className={`p-3 rounded-[8px] bg-[var(--bg-elevated)] transition-[box-shadow,background-color] duration-150 ease-[var(--ease-out)] space-y-2 pressable-subtle ${
                     isSelectedDateReport
-                      ? 'border-[#2383e2] ring-1 ring-[#2383e2]/40 shadow-xs bg-[#2383e2]/[0.03]'
-                      : 'border-[var(--border)] hover:border-[var(--border-strong)] hover:shadow-xs'
+                      ? 'ring-2 ring-[#2383e2]/70 shadow-[var(--shadow-card)] bg-[#2383e2]/[0.04]'
+                      : 'shadow-[var(--shadow-notion)] hover:shadow-[var(--shadow-card)]'
                   }`}
                 >
                   {/* Category badge & Status */}

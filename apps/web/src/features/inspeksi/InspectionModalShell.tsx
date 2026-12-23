@@ -16,12 +16,12 @@ export const InspectionModalShell: React.FC<InspectionModalShellProps> = ({
   children,
 }) => (
   <div
-    className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 select-none"
+    className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 select-none"
     onClick={(e) => {
       if (e.target === e.currentTarget) onClose();
     }}
   >
-    <div className="bg-[var(--bg-modal)] border border-[var(--border)] rounded-[8px] shadow-popover w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden emil-modal">
+    <div className="bg-[var(--bg-modal)] rounded-[12px] shadow-[var(--shadow-popover)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden emil-modal">
       {header}
 
       <form onSubmit={onSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">

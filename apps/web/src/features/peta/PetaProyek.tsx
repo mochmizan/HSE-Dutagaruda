@@ -88,9 +88,9 @@ export const PetaProyek: React.FC = () => {
   );
 
   return (
-    <div className="bg-[var(--bg-main)] border border-[var(--border)] rounded-[8px] shadow-xs overflow-hidden select-none">
-      {/* Kepala kartu — chrome sama dengan HseCalendar, tinggi tetap 44px */}
-      <div className="h-11 px-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-sidebar)]/50">
+    <div className="tactile-card overflow-hidden select-none">
+      {/* Kepala kartu — chrome sama dengan HseCalendar, tinggi tetap */}
+      <div className="h-12 px-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-elevated)]">
         <div className="flex items-center gap-2 min-w-0">
           <Map size={15} className="text-[var(--secondary)] flex-shrink-0" />
           <h2 className="text-sm font-semibold text-[var(--primary)] tracking-tight truncate">
@@ -127,12 +127,12 @@ export const PetaProyek: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="relative bg-[var(--bg-sidebar)] flex items-center justify-center">
+          <div className="relative bg-[var(--bg-well)] flex items-center justify-center p-2">
             <img
               src={livePetaUrl(aktif.id)}
               alt={aktif.nama}
               onClick={() => setLihat(aktif)}
-              className="max-h-[340px] w-full object-contain cursor-zoom-in"
+              className="max-h-[340px] w-full object-contain rounded-[6px] image-outline cursor-zoom-in"
             />
           </div>
 

@@ -57,27 +57,27 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px] select-none"
       onMouseDown={(e) => closeOnBackdrop(e, onClose)}
     >
       <div
-        className="w-full max-w-sm bg-[var(--bg-modal)] border border-[var(--border)] rounded-[8px] shadow-popover overflow-hidden emil-modal"
+        className="w-full max-w-sm bg-[var(--bg-modal)] rounded-[12px] shadow-[var(--shadow-popover)] overflow-hidden emil-modal"
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--bg-sidebar)]/60">
-          <h2 className="text-sm font-bold text-[var(--primary)]">{title}</h2>
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)] bg-[var(--bg-modal)]">
+          <h2 className="text-sm font-semibold text-[var(--primary)]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="p-1.5 rounded-[4px] text-[var(--muted)] hover:bg-[var(--bg-hover)] pressable cursor-pointer"
+            className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] pressable cursor-pointer transition-colors"
           >
-            <X size={16} />
+            <X size={15} strokeWidth={1.75} />
           </button>
         </div>
-        <div className="px-4 py-3 space-y-3">
+        <div className="px-4 py-4 space-y-3">
           <p className="text-sm text-[var(--secondary)] leading-relaxed">{message}</p>
           {expected && (
             <label className="block space-y-1.5">
@@ -100,16 +100,16 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                   }
                 }}
                 placeholder={expected}
-                className="w-full px-2.5 py-1.5 text-sm font-mono uppercase rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-red-500"
+                className="w-full h-9 px-3 text-sm font-mono uppercase rounded-[6px] tactile-well text-[var(--primary)] focus:outline-none focus:border-red-500 transition-colors"
               />
             </label>
           )}
         </div>
-        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[var(--border)]">
+        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--bg-sidebar)]/40">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 text-sm font-medium text-[var(--secondary)] border border-[var(--border)] rounded-[4px] hover:bg-[var(--bg-hover)] pressable cursor-pointer"
+            className="h-8 px-3 text-xs font-medium text-[var(--primary)] tactile-btn rounded-[6px] pressable cursor-pointer"
           >
             Batal
           </button>
@@ -118,7 +118,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             disabled={!isReady}
             onClick={submitConfirm}
             style={{ backgroundColor: accent }}
-            className="px-3 py-1.5 text-sm font-semibold text-white rounded-[4px] hover:brightness-95 pressable cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-8 px-3.5 text-xs font-semibold text-white rounded-[6px] shadow-[var(--shadow-button)] hover:brightness-95 pressable cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {confirmLabel}
           </button>

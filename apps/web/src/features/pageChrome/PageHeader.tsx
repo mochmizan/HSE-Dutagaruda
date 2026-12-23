@@ -71,35 +71,40 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   namaBerkas,
   onCetak,
 }) => (
-  <div className="no-print flex flex-col space-y-2 pb-3 mb-4 border-b border-[var(--border)]">
+  <div className="no-print flex flex-col space-y-2 pb-4 mb-5 border-b border-[var(--border)]">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
         {isCollapsed && <TombolPerluas onKlik={onToggleCollapsed} />}
-        <span className="text-[var(--primary)] font-medium">{namaProyek}</span>
+        <span className="text-[var(--secondary)] font-medium">{namaProyek}</span>
         <span>/</span>
-        <span className="hover:text-[var(--primary)] cursor-pointer">{siteName}</span>
+        <span className="text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer transition-colors">{siteName}</span>
         <span>/</span>
-        <span className="text-[var(--primary)] font-medium">{remahKategori}</span>
+        <span className="text-[var(--primary)] font-semibold">{remahKategori}</span>
       </div>
     </div>
 
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
       <div className="flex items-center gap-3">
         <div
-          className="w-9 h-9 rounded-[6px] flex items-center justify-center text-lg font-bold flex-shrink-0"
-          style={{ backgroundColor: `${aksen}26`, color: aksen }}
+          className="w-10 h-10 rounded-[8px] flex items-center justify-center text-lg font-bold flex-shrink-0 ring-1 ring-inset"
+          style={{
+            backgroundColor: `${aksen}18`,
+            color: aksen,
+            borderColor: `${aksen}30`,
+            boxShadow: `inset 0 0 0 1px ${aksen}26`,
+          }}
         >
           {ikon}
         </div>
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-lg font-bold text-[var(--primary)] tracking-tight">{judul}</h1>
+            <h1 className="text-xl font-semibold text-[var(--primary)] tracking-tight leading-snug">{judul}</h1>
           </div>
-          <p className="text-xs text-[var(--muted)] mt-0.5">{deskripsi}</p>
+          <p className="text-xs text-[var(--secondary)] mt-0.5">{deskripsi}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         {poros ??
           (bulan && tampilkanReset !== undefined && onResetBulan && onPilihBulan ? (
             <>
@@ -107,7 +112,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                 <button
                   type="button"
                   onClick={onResetBulan}
-                  className="text-[11px] font-medium px-2 py-0.5 rounded-[4px] border border-[var(--border)] bg-[var(--bg-main)] text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer transition-colors shadow-2xs"
+                  className="h-8 text-xs font-medium px-2.5 rounded-[6px] tactile-btn text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer pressable"
                 >
                   Bulan Ini
                 </button>
@@ -121,7 +126,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           <button
             type="button"
             onClick={onTambah}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2f80ed] hover:bg-[#2b77d4] text-white text-xs font-semibold rounded-[4px] shadow-xs cursor-pointer pressable disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-8 inline-flex items-center gap-1.5 px-3 bg-[#2f80ed] hover:bg-[#256fd4] text-white text-xs font-semibold rounded-[6px] shadow-[var(--shadow-button)] cursor-pointer pressable disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {ikonTambah}
             <span>{labelTambah}</span>
@@ -134,9 +139,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           type="button"
           onClick={onCetak}
           title="Cetak lembar laporan ke printer atau simpan sebagai PDF"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-[var(--primary)] border border-[var(--border)] text-xs font-semibold rounded-[4px] shadow-2xs cursor-pointer pressable"
+          className="h-8 inline-flex items-center gap-1.5 px-3 tactile-btn text-[var(--primary)] text-xs font-medium rounded-[6px] cursor-pointer pressable"
         >
-          <Printer size={14} />
+          <Printer size={14} strokeWidth={1.75} />
           <span>Cetak</span>
         </button>
       </div>

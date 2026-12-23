@@ -165,7 +165,7 @@ export const HseSidebar: React.FC<HseSidebarProps> = ({
   }
 
   return (
-    <aside className="w-64 h-screen border-r border-[var(--border)] bg-[var(--bg-sidebar)] flex flex-col justify-between select-none flex-shrink-0 z-30 transition-[width] duration-200 ease-[var(--ease-out)] font-sans">
+    <aside className="w-64 h-dvh border-r border-[var(--border)] bg-[var(--bg-sidebar)] flex flex-col justify-between select-none flex-shrink-0 z-30 transition-[width] duration-200 ease-[var(--ease-out)] font-sans">
       <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
         <SidebarProyek
           namaProyek={lokasi.namaProyek}

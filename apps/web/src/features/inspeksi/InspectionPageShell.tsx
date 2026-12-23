@@ -80,7 +80,7 @@ export const InspectionPageShell: React.FC<InspectionPageShellProps> = ({
   tandaTangan,
   modals,
 }) => (
-  <div className="flex-1 flex flex-col h-screen overflow-y-auto bg-[var(--bg-main)] text-[var(--primary)] px-6 py-4 select-none font-sans">
+  <div className="flex-1 flex flex-col h-dvh overflow-y-auto bg-[var(--bg-ground)] text-[var(--primary)] px-6 py-5 select-none font-sans">
     {kepalaCetak}
     <PageHeader
       namaProyek={namaProyek}

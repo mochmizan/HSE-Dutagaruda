@@ -91,9 +91,9 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
       : [{ id: 'KANTOR_PUSAT', name: 'Kantor Pusat' }];
 
   return (
-    <div className="flex flex-col bg-[var(--bg-main)] border border-[var(--border)] rounded-[8px] shadow-xs overflow-hidden select-none">
+    <div className="flex flex-col tactile-card overflow-hidden select-none">
       {/* Calendar Header */}
-      <div className="min-h-11 py-1.5 px-4 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-sidebar)]/50">
+      <div className="min-h-12 py-2 px-4 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)]">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="w-36 flex-shrink-0">
             <h2 className="text-sm font-semibold text-[var(--primary)] tracking-tight capitalize truncate">
@@ -101,64 +101,64 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-0.5 tactile-well p-0.5 rounded-[7px]">
             <button
               type="button"
               onClick={onPrevMonth}
               title="Bulan sebelumnya"
               aria-label="Bulan sebelumnya"
-              className="w-6 h-6 rounded-[3px] flex items-center justify-center hover:bg-[var(--bg-hover)] text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer pressable"
+              className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-[var(--bg-elevated)] text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer pressable transition-colors"
             >
-              <ChevronLeft size={15} strokeWidth={1.75} />
+              <ChevronLeft size={14} strokeWidth={1.75} />
             </button>
             <button
               type="button"
               onClick={onNextMonth}
               title="Bulan berikutnya"
               aria-label="Bulan berikutnya"
-              className="w-6 h-6 rounded-[3px] flex items-center justify-center hover:bg-[var(--bg-hover)] text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer pressable"
+              className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-[var(--bg-elevated)] text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer pressable transition-colors"
             >
-              <ChevronRight size={15} strokeWidth={1.75} />
+              <ChevronRight size={14} strokeWidth={1.75} />
             </button>
           </div>
 
           <button
             type="button"
             onClick={onToday}
-            className="px-2 py-0.5 text-xs font-medium border border-[var(--border-strong)] rounded-[3px] hover:bg-[var(--bg-hover)] text-[var(--primary)] transition-colors cursor-pointer pressable flex-shrink-0"
+            className="h-7 px-2.5 text-xs font-medium tactile-btn rounded-[6px] text-[var(--primary)] cursor-pointer pressable flex-shrink-0"
           >
             Hari Ini
           </button>
 
           {/* Pilihan Bagian / Lokasi di Kalender (Kantor Pusat) */}
-          <div className="inline-flex items-center gap-1.5 pl-2 border-l border-[var(--border)]">
-            <Building2 size={13} className="text-[#2383e2] flex-shrink-0" />
+          <div className="inline-flex items-center gap-1.5 pl-2.5 border-l border-[var(--border)]">
+            <Building2 size={13} strokeWidth={1.75} className="text-[#2383e2] flex-shrink-0" />
             <span className="text-xs font-medium text-[var(--secondary)]">Bagian:</span>
             <select
               aria-label="Pilih Bagian Kalender"
               value={selectedSiteId}
               onChange={(e) => onSelectSiteId?.(e.target.value)}
-              className="text-xs font-semibold px-2 py-0.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-main)] text-[var(--primary)] focus:outline-none focus:border-[#2383e2] cursor-pointer"
+              className="h-7 text-xs font-medium px-2 rounded-[6px] tactile-well text-[var(--primary)] focus:outline-none cursor-pointer"
             >
               {opsiLokasi.map((s) => (
-                <option key={s.id} value={s.id}>
+                <option key={s.id} value={s.id} className="bg-[var(--bg-elevated)] text-[var(--primary)]">
                   {s.name === 'JPM Dukuh Atas' ? 'Kantor Pusat (JPM Dukuh Atas)' : s.name}
                 </option>
               ))}
-              <option value="ALL">Semua Bagian</option>
+              <option value="ALL" className="bg-[var(--bg-elevated)] text-[var(--primary)]">Semua Bagian</option>
             </select>
           </div>
         </div>
 
         {/* Category Legend */}
-        <div className="hidden md:flex items-center gap-3 text-xs text-[var(--muted)]">
+        <div className="hidden md:flex items-center gap-3.5 text-xs text-[var(--secondary)]">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#f2994a]" />
-            <span>Inspeksi APAR</span>
+            <span>APAR</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#eb5757]" />
-            <span>Inspeksi Hydrant</span>
+            <span>Hydrant</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#27ae60]" />
@@ -172,16 +172,16 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
       </div>
 
       {/* Weekday Headers - Strictly equal 7 columns */}
-      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full border-b border-[var(--border)] text-center text-xs font-semibold uppercase tracking-wider text-[var(--muted)] bg-[var(--bg-sidebar)]/30">
+      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full border-b border-[var(--border)] text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] bg-[var(--bg-sidebar)]/60">
         {weekHeaders.map((header) => (
-          <div key={header} className="py-1.5 min-w-0 border-r border-[var(--border)] last:border-r-0 truncate">
+          <div key={header} className="py-2 min-w-0 border-r border-[var(--border)] last:border-r-0 truncate">
             {header}
           </div>
         ))}
       </div>
 
       {/* Month Days Grid */}
-      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full divide-x divide-y divide-[var(--border)] bg-[var(--bg-main)]">
+      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] w-full divide-x divide-y divide-[var(--border)] bg-[var(--bg-elevated)]">
         {calendarDays.map((day, idx) => {
           const isCurrentMonth = isSameMonth(day, currentDate);
           const isSelected = selectedDate ? isSameDay(day, selectedDate) : false;
@@ -236,7 +236,7 @@ export const HseCalendar: React.FC<HseCalendarProps> = ({
                         color: meta.colorHex,
                         borderColor: meta.borderTint,
                       }}
-                      className={`w-full min-w-0 px-1 py-0.5 border rounded-[3px] text-xs font-medium flex items-center gap-1 truncate ${
+                      className={`w-full min-w-0 px-1.5 py-0.5 border rounded-[4px] text-xs font-medium flex items-center gap-1 truncate ${
                         !isCurrentMonth ? 'opacity-40' : ''
                       }`}
                     >

@@ -10,33 +10,49 @@
 
   /* Text colors */
   --default: rgb(var(--base));
-  --primary: rgb(44, 44, 43);
-  --secondary: rgb(142, 139, 134);
-  --muted: rgba(70, 68, 64, 0.45);
-  --icon: rgb(168, 164, 156);
-  --icon-primary: #383836;
-  --icon-secondary: #8e8b86;
+  --primary: rgb(38, 37, 35);
+  --secondary: rgb(110, 107, 102);
+  --muted: rgba(70, 68, 64, 0.56);
+  --icon: rgb(156, 152, 144);
+  --icon-primary: #32312f;
+  --icon-secondary: #83807b;
 
-  /* Background colors */
+  /* Background colors — quiet tactile layered ground */
   --bg-main: #ffffff;
-  --bg-sidebar: #f9f8f7;
+  --bg-ground: #f7f6f4;
+  --bg-elevated: #ffffff;
+  --bg-well: #f3f2ef;
+  --bg-sidebar: #f8f7f5;
   --bg-modal: #ffffff;
   --bg-popover: #ffffff;
-  --bg-hover: rgba(55, 53, 47, 0.05);
-  --bg-active: rgba(55, 53, 47, 0.08);
+  --bg-hover: rgba(55, 53, 47, 0.055);
+  --bg-active: rgba(55, 53, 47, 0.085);
 
-  /* Border colors */
-  --border: rgba(50, 48, 44, 0.1);
+  /* Border & focus colors */
+  --border: rgba(50, 48, 44, 0.09);
   --border-strong: rgba(50, 48, 44, 0.16);
   --border-cell: rgb(233, 233, 231);
+  --focus-ring: rgba(35, 131, 226, 0.45);
   --radius: 0.375rem;
 
-  /* Shadows */
-  --shadow-notion: rgba(15, 15, 15, 0.05) 0px 0px 0px 1px, rgba(15, 15, 15, 0.1) 0px 3px 6px;
-  --shadow-popover: 0px 8px 12px 0px rgba(25, 25, 25, 0.04), 0px 2px 6px 0px rgba(25, 25, 25, 0.04), 0px 0px 0px 1px rgba(42, 28, 0, 0.07);
+  /* Tactile shadows — crisp ring + tight 1px drop, no muddy blur */
+  --shadow-notion: 0 0 0 1px rgba(50, 48, 44, 0.08), 0 1px 2px 0 rgba(50, 48, 44, 0.08);
+  --shadow-card: 0 0 0 1px rgba(50, 48, 44, 0.075), 0 1px 2px 0 rgba(50, 48, 44, 0.06), 0 3px 6px -2px rgba(50, 48, 44, 0.05);
+  --shadow-button: 0 0 0 1px rgba(50, 48, 44, 0.09), 0 1px 2px 0 rgba(50, 48, 44, 0.1);
+  --shadow-control: 0 0 0 1px rgba(50, 48, 44, 0.07), 0 1px 2px 0 rgba(50, 48, 44, 0.08);
+  --shadow-popover: 0 0 0 1px rgba(42, 28, 0, 0.08), 0 4px 12px -2px rgba(25, 25, 25, 0.08), 0 12px 28px -6px rgba(25, 25, 25, 0.12);
 
-  /* Emil Kowalski & Jakub Krehel Craft Animation & Easing Tokens */
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  /* Sidebar parametric tokens */
+  --sb-pad: 0.5rem;
+  --sb-icon: 1rem;
+  --sb-gap: 0.5rem;
+  --sb-row: 2rem;
+  --sb-radius: 0.375rem;
+  --sb-inset: calc((var(--sb-row) - var(--sb-icon)) / 2);
+  --sb-band: calc(var(--sb-row) + 2 * var(--sb-pad));
+
+  /* Craft Animation & Easing Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --duration-press: 150ms;
@@ -53,29 +69,36 @@
 
   /* Text colors */
   --default: rgb(var(--base));
-  --primary: rgb(240, 239, 237);
-  --secondary: rgba(168, 164, 156);
-  --muted: rgba(255, 255, 255, 0.35);
-  --icon: rgba(128, 125, 120);
-  --icon-primary: #e6e5e3;
+  --primary: rgb(242, 241, 239);
+  --secondary: rgb(168, 164, 156);
+  --muted: rgba(255, 255, 255, 0.44);
+  --icon: rgb(134, 131, 126);
+  --icon-primary: #e8e7e5;
   --icon-secondary: #ada9a3;
 
-  /* Background colors */
-  --bg-main: #191919;
-  --bg-sidebar: #202020;
-  --bg-modal: #252525;
-  --bg-popover: #252525;
-  --bg-hover: rgba(255, 255, 255, 0.055);
-  --bg-active: rgba(255, 255, 255, 0.08);
+  /* Background colors — stepped dark surfaces */
+  --bg-main: #181817;
+  --bg-ground: #131312;
+  --bg-elevated: #212120;
+  --bg-well: #141413;
+  --bg-sidebar: #1d1d1c;
+  --bg-modal: #232322;
+  --bg-popover: #252524;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.095);
 
-  /* Border colors */
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-cell: rgb(47, 47, 47);
+  /* Border & focus colors */
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-cell: rgb(46, 46, 45);
+  --focus-ring: rgba(82, 156, 202, 0.55);
 
-  /* Shadows */
-  --shadow-notion: 0px 0px 0px 1px #383836, 0px 4px 12px -2px rgba(25, 25, 25, 0.4);
-  --shadow-popover: 0px 0px 0px 1px #383836, 0px 8px 24px rgba(0, 0, 0, 0.6);
+  /* Tactile dark shadows — crisp uniform 0.5px/1px edge + tight black drop */
+  --shadow-notion: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.45), 0 4px 10px -3px rgba(0, 0, 0, 0.35);
+  --shadow-button: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-control: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 8px 24px -4px rgba(0, 0, 0, 0.65);
 }
 
 * {
@@ -95,8 +118,49 @@ body {
   background-color: var(--bg-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   user-select: none;
   overflow: hidden;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Tactile Surface Utilities */
+.tactile-card {
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-card);
+  border-radius: 10px;
+}
+
+.tactile-btn {
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-button);
+  transition: transform var(--duration-press) var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+
+.tactile-btn:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.tactile-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border);
+}
+
+.tactile-pill-active {
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-control);
 }
 
 /* Custom subtle Notion scrollbar from notion-kit */
@@ -156,20 +220,20 @@ body {
   outline-offset: -1px;
 }
 
-/* Modal scale-up entrance: never scale(0), always start at 0.95 */
+/* Modal scale-up entrance: subtle rise + scale, never scale(0) */
 @keyframes emilModalEnter {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateY(8px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 .emil-modal {
-  animation: emilModalEnter var(--duration-ui) var(--ease-out) forwards;
+  animation: emilModalEnter 220ms var(--ease-out) forwards;
   transform-origin: center;
 }
 
