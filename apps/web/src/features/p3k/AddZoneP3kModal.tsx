@@ -185,7 +185,7 @@ export const AddZoneP3kModal: React.FC<AddZoneP3kModalProps> = ({
             value={kodeInput}
             onChange={setKodeInput}
             items={boxOptions}
-            placeholder="Pilih kotak yang ada atau ketik kode baru (cth: P3K-03)..."
+            placeholder="Pilih kotak yang ada atau ketik kode baru (cth: P3K-03)…"
             isNewItem={isNewKode}
             accent="#27ae60"
             tabularNums
@@ -196,7 +196,7 @@ export const AddZoneP3kModal: React.FC<AddZoneP3kModalProps> = ({
             value={zoneInput}
             onChange={setZoneInput}
             items={zoneOptions}
-            placeholder="Pilih atau ketik lantai/zona (cth: Lantai 2)..."
+            placeholder="Pilih atau ketik lantai/zona (cth: Lantai 2)…"
             isNewItem={isNewZone}
             accent="#27ae60"
           />

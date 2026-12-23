@@ -244,7 +244,7 @@ export const AddZoneHydrantModal: React.FC<AddZoneHydrantModalProps> = ({
             value={hydrantInput}
             onChange={setHydrantInput}
             items={hydrantOptions}
-            placeholder="Pilih unit yang ada atau ketik kode baru..."
+            placeholder="Pilih unit yang ada atau ketik kode baru…"
             isNewItem={isNewHydrant}
           />
 
@@ -253,7 +253,7 @@ export const AddZoneHydrantModal: React.FC<AddZoneHydrantModalProps> = ({
             value={zoneInput}
             onChange={setZoneInput}
             items={zoneOptions}
-            placeholder="Pilih atau ketik nama zona..."
+            placeholder="Pilih atau ketik nama zona…"
             isNewItem={isNewZone}
           />
 

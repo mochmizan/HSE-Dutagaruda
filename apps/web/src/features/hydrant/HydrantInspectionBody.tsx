@@ -109,8 +109,8 @@ export const HydrantInspectionBody: React.FC<HydrantInspectionBodyProps> = ({
 
     <InspectionOutcomeField
       jumlahKomponen={6}
-      placeholderCatatan="Tuliskan catatan temuan tambahan hasil pemeriksaan unit hydrant..."
-      placeholderTindakLanjut="Tuliskan tindakan rekomendasi perbaikan / penggantian komponen..."
+      placeholderCatatan="Tuliskan catatan temuan tambahan hasil pemeriksaan unit hydrant…"
+      placeholderTindakLanjut="Tuliskan tindakan rekomendasi perbaikan / penggantian komponen…"
       overallStatus={overallStatus}
       isOverridden={isOverridden}
       terbit={terbit}

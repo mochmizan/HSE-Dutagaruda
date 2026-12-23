@@ -330,7 +330,7 @@ export const AddZoneAparModal: React.FC<AddZoneAparModalProps> = ({
             value={aparInput}
             onChange={setAparInput}
             items={aparOptions}
-            placeholder="Pilih unit yang ada atau ketik kode baru..."
+            placeholder="Pilih unit yang ada atau ketik kode baru…"
             isNewItem={isNewApar}
             accent="#f2994a"
             tabularNums
@@ -341,7 +341,7 @@ export const AddZoneAparModal: React.FC<AddZoneAparModalProps> = ({
             value={zoneInput}
             onChange={setZoneInput}
             items={zoneOptions}
-            placeholder="Pilih atau ketik nama zona..."
+            placeholder="Pilih atau ketik nama zona…"
             isNewItem={isNewZone}
             accent="#f2994a"
             tabularNums

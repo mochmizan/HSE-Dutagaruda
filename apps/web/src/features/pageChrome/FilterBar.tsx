@@ -19,10 +19,10 @@ interface FilterBarProps {
 }
 
 const KELAS_TAB = (aktif: boolean) =>
-  `h-7 px-3 rounded-[5px] transition-colors cursor-pointer flex items-center gap-1.5 ${
+  `h-7 px-3 rounded-[5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
     aktif
-      ? 'tactile-pill-active text-[var(--primary)] font-semibold'
-      : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
+      ? 'tactile-pill-active text-[var(--primary)]'
+      : 'text-[var(--secondary)] hover:text-[var(--primary)]'
   }`;
 
 /**
@@ -82,7 +82,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className="relative min-w-[180px] flex-1 sm:flex-initial">
         <Search size={13} strokeWidth={1.75} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
         <input
-          type="text"
+          type="search"
+          spellCheck={false}
+          autoComplete="off"
+          aria-label="Cari unit atau zona"
           placeholder="Cari unit atau zona…"
           value={searchQuery}
           onChange={(e) => onSearchQuery(e.target.value)}

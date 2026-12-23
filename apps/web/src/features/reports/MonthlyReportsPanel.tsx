@@ -35,6 +35,7 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMode, setFilterMode] = useState<'ALL_MONTH' | 'SELECTED_DATE'>('ALL_MONTH');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const reportItemRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // When a date is selected, scroll smoothly to its matching card in the full list
@@ -132,10 +133,10 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode('ALL_MONTH')}
-            className={`flex-1 py-1 px-2 rounded-[5px] text-center transition-colors cursor-pointer tabular-nums ${
+            className={`flex-1 py-1 px-2 rounded-[5px] font-medium text-center transition-colors cursor-pointer tabular-nums ${
               filterMode === 'ALL_MONTH'
-                ? 'tactile-pill-active text-[var(--primary)] font-semibold'
-                : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
+                ? 'tactile-pill-active text-[var(--primary)]'
+                : 'text-[var(--secondary)] hover:text-[var(--primary)]'
             }`}
           >
             Semua ({categoryFiltered.length})
@@ -147,12 +148,12 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
             }}
             disabled={!selectedDate}
             title={!selectedDate ? 'Pilih tanggal pada kalender' : undefined}
-            className={`flex-1 py-1 px-2 rounded-[5px] text-center transition-colors tabular-nums ${
+            className={`flex-1 py-1 px-2 rounded-[5px] font-medium text-center transition-colors tabular-nums ${
               !selectedDate
                 ? 'opacity-40 cursor-not-allowed text-[var(--muted)]'
                 : filterMode === 'SELECTED_DATE'
-                ? 'bg-[#2383e2] text-white font-semibold shadow-xs cursor-pointer'
-                : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer'
+                ? 'bg-[#2383e2] text-white shadow-xs cursor-pointer'
+                : 'text-[var(--secondary)] hover:text-[var(--primary)] cursor-pointer'
             }`}
           >
             {selectedDate ? format(selectedDate, 'd MMM', { locale: idLocale }) : 'Tanggal'} ({selectedDateReports.length})
@@ -196,7 +197,11 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
         <div className="relative">
           <Search size={13} strokeWidth={1.75} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
           <input
-            type="text"
+            ref={searchInputRef}
+            type="search"
+            spellCheck={false}
+            autoComplete="off"
+            aria-label="Cari laporan inspeksi"
             placeholder="Cari kode unit, zona, catatan…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -205,9 +210,12 @@ export const MonthlyReportsPanel: React.FC<MonthlyReportsPanelProps> = ({
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm('')}
+              onClick={() => {
+                setSearchTerm('');
+                searchInputRef.current?.focus();
+              }}
               aria-label="Hapus pencarian"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[4px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+              className="hit-expand absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[4px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               <X size={12} />
             </button>

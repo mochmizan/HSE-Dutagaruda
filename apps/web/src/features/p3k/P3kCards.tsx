@@ -24,12 +24,12 @@ export const P3kCards: React.FC<P3kCardsProps> = ({ units, onBuka, aksen }) => (
       return (
         <div
           key={u.id}
-          className={`p-3.5 rounded-[6px] border bg-[var(--bg-main)] hover:shadow-xs transition-all flex flex-col justify-between ${
+          className={`p-3.5 tactile-card transition-shadow duration-150 ease-[var(--ease-out)] hover:shadow-[var(--shadow-card-hover)] flex flex-col justify-between ${
             tidakStandar
-              ? 'border-red-500/40 bg-gradient-to-r from-red-500/[0.04] to-transparent'
+              ? 'border-l-[3px] border-l-[#eb5757]'
               : isCompleted
-              ? 'border-emerald-500/30'
-              : 'border-[var(--border)]'
+              ? 'border-l-[3px] border-l-emerald-500'
+              : ''
           }`}
         >
           <div>

@@ -37,7 +37,7 @@ export const SidebarPengguna: React.FC<SidebarPenggunaProps> = ({
           onClick={(e) => onToggleTheme(e)}
           aria-label={isDarkMode ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
           title={isDarkMode ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
-          className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
+          className="hit-expand w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors"
         >
           {isDarkMode ? <Sun size={14} strokeWidth={1.75} className="text-amber-400" /> : <Moon size={14} strokeWidth={1.75} />}
         </button>
@@ -47,7 +47,7 @@ export const SidebarPengguna: React.FC<SidebarPenggunaProps> = ({
           disabled={keluarBerjalan}
           aria-label="Keluar dari aplikasi"
           title="Keluar"
-          className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors disabled:opacity-40"
+          className="hit-expand w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[var(--bg-hover)] cursor-pointer pressable transition-colors disabled:opacity-40"
         >
           {keluarBerjalan ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} strokeWidth={1.75} />}
         </button>

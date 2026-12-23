@@ -81,10 +81,10 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
               e.preventDefault();
               onBukaMenu({ x: e.clientX, y: e.clientY, jenis: 'lokasi', id: site.id, nama: labelLokasi });
             }}
-            className={`w-full h-8 flex items-center gap-2 px-2 text-sm rounded-[6px] cursor-pointer transition-colors pressable-subtle group ${
+            className={`w-full h-8 flex items-center gap-2 px-2 text-sm font-medium rounded-[6px] cursor-pointer transition-colors pressable-subtle group ${
               aktif
-                ? 'bg-[var(--bg-hover)] font-semibold text-[var(--primary)]'
-                : 'font-medium text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+                ? 'bg-[var(--bg-hover)] text-[var(--primary)]'
+                : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
             }`}
           >
             {sedangSunting ? (
@@ -173,10 +173,10 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
                       onPilih(site.id);
                       onNavigateView?.(kat.view);
                     }}
-                    className={`w-full h-7 flex items-center gap-2 px-2 text-xs rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
+                    className={`w-full h-7 flex items-center gap-2 px-2 text-xs font-medium rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
                       isItemActive
-                        ? 'tactile-pill-active font-semibold text-[var(--primary)]'
-                        : 'font-medium text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+                        ? 'tactile-pill-active text-[var(--primary)]'
+                        : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
                     }`}
                   >
                     <span className="w-4 h-4 flex items-center justify-center flex-shrink-0">
@@ -224,10 +224,10 @@ export const SidebarLokasi: React.FC<SidebarLokasiProps> = ({
       <button
         type="button"
         onClick={() => onNavigateView?.('trash')}
-        className={`w-full h-8 flex items-center gap-2 px-2 text-sm rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
+        className={`w-full h-8 flex items-center gap-2 px-2 text-sm font-medium rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
           currentView === 'trash'
-            ? 'tactile-pill-active font-semibold text-[var(--primary)]'
-            : 'font-medium text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+            ? 'tactile-pill-active text-[var(--primary)]'
+            : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
         }`}
       >
         <span className="w-4 h-4 flex items-center justify-center flex-shrink-0">

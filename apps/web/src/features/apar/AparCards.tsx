@@ -33,7 +33,7 @@ export const AparCards: React.FC<AparCardsProps> = ({ units, onBuka, aksen }) =>
       return (
         <div
           key={unit.id}
-          className={`p-3.5 tactile-card transition-shadow duration-150 ease-[var(--ease-out)] hover:shadow-[var(--shadow-popover)] flex flex-col justify-between ${
+          className={`p-3.5 tactile-card transition-shadow duration-150 ease-[var(--ease-out)] hover:shadow-[var(--shadow-card-hover)] flex flex-col justify-between ${
             tidakStandar
               ? 'border-l-[3px] border-l-[#eb5757]'
               : denganCatatan

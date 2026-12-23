@@ -510,7 +510,7 @@ export const AparPage: React.FC<AparPageProps> = ({
                   if (rekomendasiTersimpan) setRekomendasiTersimpan(false);
                 }}
                 disabled={!lokasi.siteId || rekomendasiQuery.isPending}
-                placeholder="Tulis ringkasan tindakan rekomendasi untuk keseluruhan temuan APAR pada lokasi dan periode ini (opsional)..."
+                placeholder="Tulis ringkasan tindakan rekomendasi untuk keseluruhan temuan APAR pada lokasi dan periode ini (opsional)…"
                 aria-label="Tindakan Rekomendasi Keseluruhan Temuan APAR"
                 className="w-full text-xs leading-relaxed px-3 py-2 rounded-[4px] border border-[var(--border)] bg-[var(--bg-sidebar)]/40 text-[var(--primary)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[#f2994a] resize-y"
               />

@@ -47,7 +47,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
           type="button"
           onClick={onDelete}
           aria-label={deleteTitle}
-          className="no-print absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/65 text-white/90 hover:text-red-400 hover:bg-black/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center cursor-pointer shadow-sm"
+          className="no-print hit-expand absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/65 text-white/90 hover:text-red-400 hover:bg-black/90 opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center cursor-pointer shadow-sm"
           title={deleteTitle}
         >
           <Trash2 size={13} />

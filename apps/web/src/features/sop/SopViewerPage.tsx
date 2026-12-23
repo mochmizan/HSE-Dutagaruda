@@ -116,7 +116,7 @@ export const SopViewerPage: React.FC<SopViewerPageProps> = ({
 
   if (!file || !category) {
     return (
-      <main className="flex-1 flex flex-col h-screen bg-[var(--bg-main)]">
+      <main className="flex-1 flex flex-col h-dvh bg-[var(--bg-ground)]">
         {isCollapsed && (
           <div className="px-6 py-3 border-b border-[var(--border)] flex items-center gap-2">
             <TombolPerluas onKlik={onToggleCollapsed} />
@@ -144,7 +144,7 @@ export const SopViewerPage: React.FC<SopViewerPageProps> = ({
     : 0;
 
   return (
-    <main className="flex-1 flex flex-col h-screen min-w-0 bg-[var(--bg-main)]">
+    <main className="flex-1 flex flex-col h-dvh min-w-0 bg-[var(--bg-ground)]">
       <header className="px-6 py-3 border-b border-[var(--border)] flex items-center justify-between gap-4 flex-shrink-0 bg-[var(--bg-main)]">
         <div className="min-w-0 flex flex-col gap-1">
           <div className="flex items-center gap-2 text-xs text-[var(--muted)]">

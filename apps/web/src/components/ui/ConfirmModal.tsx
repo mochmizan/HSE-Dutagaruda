@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useDismiss, closeOnBackdrop } from './useDismiss';
@@ -38,10 +38,16 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
 }) => {
   const [typed, setTyped] = useState('');
+  const confirmInputRef = useRef<HTMLInputElement | null>(null);
   useDismiss(isOpen, onClose, 'escape-only');
 
   useEffect(() => {
-    if (isOpen) setTyped('');
+    if (isOpen) {
+      setTyped('');
+      if (typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches) {
+        requestAnimationFrame(() => confirmInputRef.current?.focus());
+      }
+    }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -89,8 +95,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 untuk mengonfirmasi:
               </span>
               <input
+                ref={confirmInputRef}
                 type="text"
-                autoFocus
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {

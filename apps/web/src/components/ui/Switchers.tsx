@@ -28,10 +28,10 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({ value, onChange }) => {
           onClick={() => onChange(key)}
           title={title}
           aria-pressed={value === key}
-          className={`${base} ${
+          className={`${base} font-medium ${
             value === key
-              ? 'tactile-pill-active text-[var(--primary)] font-semibold'
-              : 'font-medium text-[var(--secondary)] hover:text-[var(--primary)]'
+              ? 'tactile-pill-active text-[var(--primary)]'
+              : 'text-[var(--secondary)] hover:text-[var(--primary)]'
           }`}
         >
           <Ikon size={14} />

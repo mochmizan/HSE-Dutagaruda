@@ -18,10 +18,10 @@ export const SidebarNavigasi: React.FC<SidebarNavigasiProps> = ({ currentView, o
       <button
         type="button"
         onClick={() => onNavigateView?.('dashboard')}
-        className={`w-full h-8 flex items-center gap-2 px-2 text-sm rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
+        className={`w-full h-8 flex items-center gap-2 px-2 text-sm font-medium rounded-[6px] cursor-pointer transition-colors pressable-subtle ${
           currentView === 'dashboard'
-            ? 'tactile-pill-active font-semibold text-[var(--primary)]'
-            : 'font-medium text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
+            ? 'tactile-pill-active text-[var(--primary)]'
+            : 'text-[var(--secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)]'
         }`}
       >
         <span className="w-4 h-4 flex items-center justify-center flex-shrink-0">

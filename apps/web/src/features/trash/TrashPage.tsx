@@ -135,7 +135,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({
   };
 
   return (
-    <main className="flex-1 flex flex-col h-screen overflow-y-auto px-6 py-4 bg-[var(--bg-main)]">
+    <main className="flex-1 flex flex-col h-dvh overflow-y-auto px-6 py-5 bg-[var(--bg-ground)]">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-[var(--border)]">
         <div className="flex flex-col space-y-1.5">
           <div className="flex items-center gap-2 text-xs">
